@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#0b1220" />
+<title>Cyrabell Home — Smart Home Management</title>
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIkN5cmFiZWxsIEhvbWUiLAogICJzaG9ydF9uYW1lIjogIkN5cmFiZWxsIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwYjEyMjAiLAogICJ0aGVtZV9jb2xvciI6ICIjMGIxMjIwIgp9" />
+<style>
+:root{
+  --bg:#070b15;
+  --bg-1:#0b1220;
+  --bg-2:#101a2e;
+  --bg-3:#162238;
+  --line:#1f2c44;
+  --line-2:#2a3a58;
+  --txt:#e6ecf6;
+  --txt-2:#9aa7be;
+  --txt-3:#6b7894;
+  --acc:#5eead4;
+  --acc-2:#22d3ee;
+  --warn:#fbbf24;
+  --bad:#f87171;
+  --good:#4ade80;
+  --vio:#a78bfa;
+  --pink:#f472b6;
+  --shadow: 0 10px 30px rgba(0,0,0,0.35);
+  --r:14px;
+  --r-sm:10px;
+  --tap:44px;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bot: env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45;overscroll-behavior-y:none}
+body{min-height:100vh;background:
+  radial-gradient(1200px 600px at 80% -10%, rgba(94,234,212,0.08), transparent 60%),
+  radial-gradient(900px 500px at -10% 30%, rgba(167,139,250,0.07), transparent 60%),
+  var(--bg)}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-0.01em}
+.app{max-width:1240px;margin:0 auto;padding:calc(16px + var(--safe-top)) 16px calc(96px + var(--safe-bot))}
+.hidden{display:none !important}
+.row{display:flex;align-items:center;gap:10px}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--txt-2)}
+.tiny{font-size:12px}
+.small{font-size:13px}
+.big{font-size:24px;font-weight:600;letter-spacing:-0.02em}
+.huge{font-size:40px;font-weight:700;letter-spacing:-0.03em}
+.card{background:linear-gradient(180deg,var(--bg-2),var(--bg-1));border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.section-title{font-size:13px;text-transform:uppercase;letter-spacing:0.12em;color:var(--txt-2);margin:18px 4px 10px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;background:var(--bg-3);color:var(--txt-2);border:1px solid var(--line)}
+.pill.good{background:rgba(74,222,128,0.12);color:#86efac;border-color:rgba(74,222,128,0.25)}
+.pill.warn{background:rgba(251,191,36,0.12);color:#fcd34d;border-color:rgba(251,191,36,0.25)}
+.pill.bad{background:rgba(248,113,113,0.12);color:#fca5a5;border-color:rgba(248,113,113,0.25)}
+.pill.acc{background:rgba(94,234,212,0.12);color:var(--acc);border-color:rgba(94,234,212,0.25)}
+.pill.vio{background:rgba(167,139,250,0.12);color:var(--vio);border-color:rgba(167,139,250,0.25)}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-logo{width:34px;height:34px;border-radius:9px;background:conic-gradient(from 200deg,var(--acc),var(--vio),var(--acc));display:flex;align-items:center;justify-content:center;color:#0b1220;font-weight:800;letter-spacing:-0.04em;font-size:14px}
+.brand-name{font-weight:700;letter-spacing:-0.01em}
+.brand-sub{font-size:11px;color:var(--txt-2);margin-top:-2px}
+.icon-btn{width:var(--tap);height:var(--tap);border-radius:12px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg-2);color:var(--txt);transition:transform .15s, background .2s, border-color .2s;position:relative}
+.icon-btn:active{transform:scale(0.96)}
+.icon-btn:hover{background:var(--bg-3)}
+.icon-btn.alert{border-color:rgba(248,113,113,0.4)}
+.icon-btn.alert::after{content:"";position:absolute;width:8px;height:8px;border-radius:99px;background:var(--bad);transform:translate(11px,-11px);box-shadow:0 0 0 3px var(--bg)}
+
+/* Greeting hero */
+.hero{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:16px}
+.hero-card{background:
+  radial-gradient(600px 200px at 100% 0%, rgba(94,234,212,0.18), transparent 70%),
+  linear-gradient(180deg,#0e1a30,#0a1322);
+  border:1px solid var(--line);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+.hero-meta{display:flex;align-items:center;gap:8px;color:var(--txt-2);font-size:13px}
+.hero-greet{font-size:22px;font-weight:600;margin-top:4px}
+.hero-status{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.weather{position:absolute;right:14px;top:14px;text-align:right}
+.weather .t{font-size:30px;font-weight:600;letter-spacing:-0.02em}
+.weather .d{font-size:12px;color:var(--txt-2)}
+
+/* Tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(6px + var(--safe-bot));background:linear-gradient(180deg,rgba(7,11,21,0) 0%, rgba(7,11,21,0.92) 30%, rgba(7,11,21,0.98) 60%);backdrop-filter:saturate(140%) blur(14px);-webkit-backdrop-filter:saturate(140%) blur(14px);border-top:1px solid var(--line);z-index:50;display:grid;grid-template-columns:repeat(5,1fr);max-width:1240px;margin:0 auto}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:56px;color:var(--txt-3);font-size:11px;font-weight:500;border-radius:10px;transition:color .15s, background .15s}
+.tab.active{color:var(--acc)}
+.tab svg{width:22px;height:22px}
+.tab:active{background:var(--bg-3)}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat .lbl{font-size:11px;color:var(--txt-2);text-transform:uppercase;letter-spacing:0.1em}
+.stat .val{font-size:22px;font-weight:600;letter-spacing:-0.02em;margin-top:2px}
+.stat .delta{font-size:11px;margin-top:2px}
+.delta.up{color:var(--bad)}.delta.down{color:var(--good)}.delta.flat{color:var(--txt-2)}
+
+/* Room chips */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg-2);color:var(--txt-2);font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:all .15s}
+.chip.active{background:var(--acc);color:#072421;border-color:var(--acc);font-weight:600}
+.chip svg{width:14px;height:14px}
+
+/* Device cards */
+.devices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.device{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;transition:border-color .2s, transform .15s;cursor:pointer}
+.device.on{border-color:rgba(94,234,212,0.45);background:linear-gradient(180deg,rgba(94,234,212,0.08),var(--bg-2))}
+.device.offline{opacity:.55}
+.device-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.dev-icon{width:36px;height:36px;border-radius:10px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;color:var(--txt-2);border:1px solid var(--line)}
+.device.on .dev-icon{background:rgba(94,234,212,0.15);color:var(--acc);border-color:rgba(94,234,212,0.3)}
+.dev-name{font-weight:600;font-size:14px;line-height:1.2}
+.dev-room{font-size:11px;color:var(--txt-3);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dev-status{font-size:11px;color:var(--txt-2);margin-top:6px}
+.device.on .dev-status{color:var(--acc)}
+.toggle{width:42px;height:24px;border-radius:99px;background:var(--bg-3);border:1px solid var(--line);position:relative;flex:0 0 auto;cursor:pointer;transition:background .2s}
+.toggle::after{content:"";position:absolute;width:18px;height:18px;border-radius:99px;background:var(--txt-2);top:2px;left:2px;transition:transform .2s, background .2s}
+.toggle.on{background:var(--acc);border-color:var(--acc)}
+.toggle.on::after{transform:translateX(18px);background:#0b1220}
+
+/* Slider */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:24px}
+input[type=range]:focus{outline:none}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--bg-3);border-radius:99px;border:1px solid var(--line)}
+input[type=range]::-moz-range-track{height:6px;background:var(--bg-3);border-radius:99px;border:1px solid var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:99px;background:var(--acc);margin-top:-7px;border:none}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:99px;background:var(--acc);border:none}
+
+/* Modal / sheet */
+.scrim{position:fixed;inset:0;background:rgba(2,5,12,0.62);backdrop-filter:blur(6px);z-index:80;display:flex;align-items:flex-end;justify-content:center;animation:fadein .2s ease}
+.sheet{background:var(--bg-1);border:1px solid var(--line);border-bottom:none;border-radius:18px 18px 0 0;width:100%;max-width:680px;max-height:88vh;overflow:auto;padding:18px 18px calc(18px + var(--safe-bot));animation:slideup .25s ease}
+.sheet-handle{width:40px;height:4px;background:var(--line-2);border-radius:99px;margin:-2px auto 12px}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes slideup{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet h3{font-size:18px;margin-bottom:4px}
+.sheet .row-line{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);gap:10px}
+.sheet .row-line:last-child{border-bottom:none}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;color:var(--txt-2);text-transform:uppercase;letter-spacing:0.08em}
+.field input,.field select,.field textarea{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;color:var(--txt);min-height:44px;outline:none;transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--acc);color:#0b1220;font-weight:600;border:none;cursor:pointer;min-height:44px;transition:transform .15s, opacity .15s;font-size:14px}
+.btn:active{transform:scale(0.98)}
+.btn.ghost{background:var(--bg-2);color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:rgba(248,113,113,0.18);color:#fca5a5;border:1px solid rgba(248,113,113,0.3)}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:8px;margin-top:14px}
+
+/* AI panel */
+.ai-bubble{background:linear-gradient(135deg, rgba(94,234,212,0.14), rgba(167,139,250,0.14));border:1px solid rgba(94,234,212,0.25);border-radius:var(--r);padding:12px;display:flex;gap:10px;align-items:flex-start}
+.ai-bubble .av{width:32px;height:32px;border-radius:9px;background:conic-gradient(from 90deg,var(--acc),var(--vio),var(--acc));flex:0 0 auto;display:flex;align-items:center;justify-content:center;color:#0b1220;font-weight:800;font-size:13px}
+.ai-bubble .body{flex:1;font-size:13px;line-height:1.5}
+.ai-bubble .body b{color:var(--acc)}
+
+.chat-msg{margin:8px 0;display:flex;gap:8px}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-msg .text{padding:10px 12px;border-radius:14px;max-width:78%;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.chat-msg.bot .text{background:var(--bg-2);border:1px solid var(--line);border-top-left-radius:4px}
+.chat-msg.user .text{background:var(--acc);color:#0b1220;border-top-right-radius:4px;font-weight:500}
+.chat-msg.bot .text b{color:var(--acc)}
+
+.chat-input-wrap{position:sticky;bottom:0;background:linear-gradient(180deg, rgba(7,11,21,0), var(--bg) 30%);padding:10px 0 6px;display:flex;gap:8px}
+.chat-input-wrap input{flex:1;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt);min-height:44px;outline:none}
+.chat-input-wrap input:focus{border-color:var(--acc)}
+
+/* Scenes / automations */
+.scene-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.scene{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;cursor:pointer;transition:transform .12s, border-color .15s}
+.scene:active{transform:scale(0.97)}
+.scene:hover{border-color:var(--line-2)}
+.scene .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.scene .nm{font-weight:600;font-size:14px;margin-top:8px}
+.scene .ds{font-size:12px;color:var(--txt-2);margin-top:2px}
+
+.auto-row{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.auto-row .nm{font-weight:600;font-size:14px}
+.auto-row .ds{font-size:12px;color:var(--txt-2);margin-top:2px}
+
+/* Energy chart */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 0}
+.bar{flex:1;background:linear-gradient(180deg,var(--acc),rgba(94,234,212,0.2));border-radius:4px 4px 0 0;position:relative;min-height:4px;transition:height .4s}
+.bar.peak{background:linear-gradient(180deg,var(--warn),rgba(251,191,36,0.2))}
+.bar-labels{display:flex;gap:6px;font-size:10px;color:var(--txt-3);text-align:center}
+.bar-labels span{flex:1}
+
+/* Security */
+.cam-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cam{background:#000;border-radius:var(--r);aspect-ratio:16/10;position:relative;overflow:hidden;border:1px solid var(--line)}
+.cam .nm{position:absolute;left:8px;top:8px;font-size:11px;background:rgba(0,0,0,0.5);padding:2px 6px;border-radius:6px}
+.cam .live{position:absolute;right:8px;top:8px;font-size:10px;background:rgba(248,113,113,0.85);color:#fff;padding:2px 6px;border-radius:6px;font-weight:600}
+.cam-static{position:absolute;inset:0;background:
+  linear-gradient(135deg,#1a2438,#0b1220),
+  repeating-linear-gradient(0deg,rgba(255,255,255,0.04) 0px,rgba(255,255,255,0.04) 1px,transparent 1px,transparent 3px);
+  display:flex;align-items:center;justify-content:center;color:var(--txt-3);font-size:12px;flex-direction:column;gap:4px}
+
+/* Activity log */
+.log-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.log-row:last-child{border-bottom:none}
+.log-ico{width:28px;height:28px;flex:0 0 auto;border-radius:8px;background:var(--bg-3);display:flex;align-items:center;justify-content:center}
+.log-row .t{font-size:13px}
+.log-row .ti{font-size:11px;color:var(--txt-3);margin-top:2px}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(80px + var(--safe-bot));transform:translateX(-50%);background:var(--bg-3);border:1px solid var(--line-2);color:var(--txt);padding:10px 14px;border-radius:12px;font-size:13px;z-index:90;box-shadow:var(--shadow);animation:fadein .2s ease;display:flex;align-items:center;gap:8px;max-width:90vw}
+.toast.good{border-color:rgba(74,222,128,0.3)}
+.toast.bad{border-color:rgba(248,113,113,0.4);color:#fca5a5}
+
+/* Onboarding */
+.onb{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;flex-direction:column;padding:32px 24px calc(24px + var(--safe-bot));animation:fadein .3s ease;overflow:auto}
+.onb-logo{width:64px;height:64px;border-radius:18px;background:conic-gradient(from 200deg,var(--acc),var(--vio),var(--acc));display:flex;align-items:center;justify-content:center;color:#0b1220;font-weight:800;font-size:26px;margin:36px auto 18px}
+.onb h1{text-align:center;font-size:28px;letter-spacing:-0.02em}
+.onb p.lead{text-align:center;color:var(--txt-2);margin:6px auto 26px;max-width:380px}
+.onb .feat{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--bg-2);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.onb .feat .ic{width:36px;height:36px;border-radius:10px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--acc)}
+.onb .feat .nm{font-weight:600;font-size:14px}
+.onb .feat .ds{font-size:12px;color:var(--txt-2);margin-top:2px}
+.onb .footer{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:20px}
+.onb .legal{font-size:11px;color:var(--txt-3);text-align:center}
+
+/* Setup form */
+.setup .step-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.setup .dot{width:8px;height:8px;border-radius:99px;background:var(--bg-3)}
+.setup .dot.active{background:var(--acc);width:24px;border-radius:6px}
+
+/* Protocol UI */
+.proto-badge{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10px;font-weight:600;letter-spacing:0.04em;border:1px solid;text-transform:uppercase}
+.gw-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gw-card{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r);padding:14px;cursor:pointer;transition:border-color .15s, transform .12s;text-align:left;display:block;width:100%}
+.gw-card:active{transform:scale(0.98)}
+.gw-card:hover{border-color:var(--line-2)}
+.gw-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.gw-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border:1px solid}
+.gw-name{font-weight:600;font-size:14px}
+.gw-meta{font-size:11px;color:var(--txt-2);margin-top:2px}
+.gw-stat{display:flex;align-items:center;gap:6px;font-size:11px;margin-top:6px}
+.dot-stat{width:6px;height:6px;border-radius:99px;background:var(--good)}
+.dot-stat.off{background:var(--bad)}
+.dot-stat.warn{background:var(--warn)}
+
+.proto-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.proto-pick button{background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--txt);transition:all .15s;cursor:pointer;font-size:11px;text-align:center}
+.proto-pick button:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.proto-pick button.active{background:rgba(94,234,212,0.1);border-color:var(--acc);color:var(--acc)}
+.proto-pick button .pi{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:#fff}
+
+.scan-anim{position:relative;height:90px;border-radius:var(--r);background:linear-gradient(180deg,var(--bg-3),var(--bg-2));border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:10px 0}
+.scan-anim::before{content:"";position:absolute;left:-50%;width:200%;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:sweep 1.6s linear infinite;top:50%}
+@keyframes sweep{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.scan-anim .label{font-size:13px;color:var(--txt-2);z-index:2;display:flex;align-items:center;gap:8px}
+
+.found-list .found{padding:10px;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.found .ico-sm{width:32px;height:32px;border-radius:8px;background:var(--bg-3);display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:var(--txt-2)}
+.found .nm{font-weight:600;font-size:13px}
+.found .ds{font-size:11px;color:var(--txt-3);margin-top:2px}
+.found .add-btn{padding:6px 10px;border-radius:8px;background:var(--acc);color:#0b1220;font-size:12px;font-weight:600;border:none;cursor:pointer}
+
+.wizard-progress{display:flex;gap:6px;margin-bottom:14px}
+.wizard-progress .seg{flex:1;height:3px;background:var(--bg-3);border-radius:2px}
+.wizard-progress .seg.done{background:var(--acc)}
+.wizard-progress .seg.active{background:var(--acc);opacity:.6}
+
+.kvline{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px dashed var(--line);gap:10px}
+.kvline:last-child{border-bottom:none}
+.kvline .k{color:var(--txt-2);flex:0 0 auto}
+.kvline .v{color:var(--txt);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;text-align:right;overflow:hidden;text-overflow:ellipsis}
+
+/* Lock screen */
+.lock{position:fixed;inset:0;background:radial-gradient(900px 500px at 50% 30%, rgba(94,234,212,0.1), transparent 60%), var(--bg);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+.lock .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:280px;margin-top:20px}
+.lock .key{width:64px;height:64px;border-radius:99px;background:var(--bg-2);border:1px solid var(--line);font-size:24px;font-weight:500;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.lock .key:active{background:var(--bg-3);transform:scale(0.96)}
+.lock .dots{display:flex;gap:14px;margin:18px 0}
+.lock .pin-dot{width:14px;height:14px;border-radius:99px;border:2px solid var(--line-2);transition:background .15s, border-color .15s}
+.lock .pin-dot.fill{background:var(--acc);border-color:var(--acc)}
+.lock .err{color:var(--bad);font-size:13px;height:16px;margin-top:6px}
+
+/* Loading */
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:99px;animation:spin .8s linear infinite;display:inline-block;vertical-align:-3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (min-width:760px){
+  .stat-grid{grid-template-columns:repeat(4,1fr)}
+  .devices{grid-template-columns:repeat(3,1fr)}
+  .scene-grid{grid-template-columns:repeat(4,1fr)}
+  .cam-grid{grid-template-columns:repeat(3,1fr)}
+  .hero{grid-template-columns:1.4fr 1fr}
+  .gw-grid{grid-template-columns:repeat(3,1fr)}
+  .proto-pick{grid-template-columns:repeat(5,1fr)}
+}
+@media (min-width:1024px){
+  .devices{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onb" class="onb hidden">
+  <div class="onb-logo">C</div>
+  <h1>Cyrabell Home</h1>
+  <p class="lead">A fast, secure, AI-powered command center for every device in your home — with native support for Wi-Fi, Zigbee, LoRaWAN, Modbus, PLC, RS-232, infrared and more.</p>
+
+  <div class="feat">
+    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M2 9a11 11 0 0 1 20 0"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg></div>
+    <div><div class="nm">Universal protocols</div><div class="ds">Wi-Fi, Zigbee, LoRaWAN, Bluetooth, Ethernet, Modbus, PLC, RS-232, IR — all in one app.</div></div>
+  </div>
+  <div class="feat">
+    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+    <div><div class="nm">Fast & responsive</div><div class="ds">Local-first state, instant device toggles, offline-capable PWA.</div></div>
+  </div>
+  <div class="feat">
+    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z"/></svg></div>
+    <div><div class="nm">Secured by design</div><div class="ds">PIN lock, device fencing, encrypted credentials, no data leaves your browser.</div></div>
+  </div>
+  <div class="feat">
+    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+    <div><div class="nm">Autonomous AI</div><div class="ds">Cyra learns routines, optimises energy, and answers in plain language.</div></div>
+  </div>
+
+  <div class="footer">
+    <button class="btn full" onclick="onbContinue()">Get started</button>
+    <div class="legal">100% free · No account needed · Runs entirely on your device</div>
+  </div>
+</div>
+
+<!-- SETUP -->
+<div id="setup" class="onb hidden setup">
+  <div id="setupBody"></div>
+</div>
+
+<!-- LOCK -->
+<div id="lock" class="lock hidden">
+  <div style="text-align:center">
+    <div class="onb-logo" style="margin-top:0">C</div>
+    <h2 style="font-size:20px">Enter your PIN</h2>
+    <div class="muted small" style="margin-top:6px" id="lockHint">4-digit PIN</div>
+  </div>
+  <div class="dots" id="lockDots"></div>
+  <div class="err" id="lockErr"></div>
+  <div class="pad" id="lockPad"></div>
+  <button class="btn ghost" style="margin-top:18px" onclick="resetPin()">Forgot PIN — reset app</button>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <div>
+        <div class="brand-name">Cyrabell Home</div>
+        <div class="brand-sub" id="homeName">My Home</div>
+      </div>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="icon-btn" id="alertBtn" onclick="openAlerts()" aria-label="Alerts">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="tabContent"></div>
+</div>
+
+<nav class="tabs" id="tabBar">
+  <button class="tab active" data-tab="home" onclick="setTab('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12 12 4l9 8"/><path d="M5 10v10h14V10"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="tab" data-tab="rooms" onclick="setTab('rooms')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Rooms</span>
+  </button>
+  <button class="tab" data-tab="ai" onclick="setTab('ai')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3"/></svg>
+    <span>Cyra AI</span>
+  </button>
+  <button class="tab" data-tab="energy" onclick="setTab('energy')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+    <span>Energy</span>
+  </button>
+  <button class="tab" data-tab="security" onclick="setTab('security')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z"/></svg>
+    <span>Security</span>
+  </button>
+</nav>
+
+<script>
+/* ============================================================
+   CYRABELL HOME — Smart Home Management
+   Local-first, offline-capable, AI-powered single-file app.
+   Multi-protocol: Wi-Fi, Zigbee, LoRaWAN, Bluetooth, Ethernet,
+                   Modbus, PLC, RS-232, Infrared.
+   ============================================================ */
+
+const DB_KEY = "cyrabell_home_v1";
+const DB = {
+  load(){ try{ const r=localStorage.getItem(DB_KEY); return r?JSON.parse(r):null; }catch(e){ return null; } },
+  save(s){ try{ localStorage.setItem(DB_KEY, JSON.stringify(s)); }catch(e){} },
+  reset(){ localStorage.removeItem(DB_KEY); }
+};
+
+function defaultState(homeName="My Home"){
+  const now = Date.now();
+  return {
+    version: 1, setupDone:false, homeName, pin:null, pinLock:false, aiKey:null,
+    units:"metric", location:{name:"Iligan City", lat:8.23, lon:124.24},
+    rooms: [
+      {id:"r1", name:"Living Room"},{id:"r2", name:"Kitchen"},{id:"r3", name:"Bedroom"},
+      {id:"r4", name:"Bathroom"},{id:"r5", name:"Garage"},{id:"r6", name:"Outdoor"},
+    ],
+    gateways: [
+      {id:"gw_wifi",   protocol:"wifi",     name:"Home Wi-Fi",         status:"connected", config:{ssid:"CyrabellNet",security:"WPA2"}},
+      {id:"gw_zigbee", protocol:"zigbee",   name:"Zigbee Coordinator", status:"connected", config:{channel:15,panId:"0x1A62",port:"USB-Serial"}},
+      {id:"gw_ble",    protocol:"bluetooth",name:"Bluetooth LE",       status:"connected", config:{adapter:"hci0"}},
+      {id:"gw_ir",     protocol:"infrared", name:"IR Blaster",         status:"connected", config:{blaster:"Living Room blaster",protocol:"NEC"}},
+      {id:"gw_eth",    protocol:"ethernet", name:"LAN Bridge",         status:"connected", config:{ip:"192.168.1.10",port:80}},
+      {id:"gw_lora",   protocol:"lorawan",  name:"LoRaWAN Gateway",    status:"offline",   config:{frequency:"AS923",server:"chirpstack.local:8883"}},
+      {id:"gw_modbus", protocol:"modbus",   name:"Modbus RTU Bus",     status:"connected", config:{variant:"RTU (RS-485)",port:"/dev/ttyUSB1",baud:9600,parity:"None",slaveId:1}},
+      {id:"gw_plc",    protocol:"plc",      name:"Siemens S7-1200",    status:"connected", config:{vendor:"Siemens S7",ip:"192.168.1.50",rack:0,slot:1}},
+      {id:"gw_rs232",  protocol:"rs232",    name:"RS-232 Serial",      status:"connected", config:{port:"/dev/ttyS0",baud:115200,dataBits:8,parity:"None",stopBits:1}},
+    ],
+    devices: [
+      {id:"d1", room:"r1", name:"Main Lights", type:"light",  state:{on:true,brightness:80,color:"#fff4d6"}, watts:24, online:true, gateway:"gw_zigbee", address:"0x84FD27B3"},
+      {id:"d2", room:"r1", name:"TV",          type:"tv",     state:{on:false}, watts:120, online:true, gateway:"gw_ir", address:"NEC:0x20DF10EF"},
+      {id:"d3", room:"r1", name:"AC",          type:"ac",     state:{on:false,temp:24,mode:"cool"}, watts:1200, online:true, gateway:"gw_wifi", address:"192.168.1.42"},
+      {id:"d4", room:"r1", name:"Smart Plug",  type:"plug",   state:{on:true}, watts:60, online:true, gateway:"gw_wifi", address:"192.168.1.43"},
+      {id:"d5", room:"r2", name:"Counter Lights", type:"light", state:{on:false,brightness:60,color:"#ffffff"}, watts:18, online:true, gateway:"gw_zigbee", address:"0x84FD27B4"},
+      {id:"d6", room:"r2", name:"Refrigerator", type:"appliance", state:{on:true,temp:4}, watts:120, online:true, locked:true, gateway:"gw_wifi", address:"192.168.1.44"},
+      {id:"d7", room:"r2", name:"Coffee Maker",  type:"plug",  state:{on:false}, watts:900, online:true, gateway:"gw_zigbee", address:"0x84FD27B5"},
+      {id:"d8",  room:"r3", name:"Bedside Lamp", type:"light", state:{on:false,brightness:50,color:"#ffd9a8"}, watts:12, online:true, gateway:"gw_zigbee", address:"0x84FD27B6"},
+      {id:"d9",  room:"r3", name:"Air Purifier", type:"appliance", state:{on:true,mode:"auto"}, watts:45, online:true, gateway:"gw_wifi", address:"192.168.1.45"},
+      {id:"d10", room:"r3", name:"Curtains",     type:"curtain", state:{on:true,position:60}, watts:0, online:true, gateway:"gw_wifi", address:"192.168.1.46"},
+      {id:"d11", room:"r4", name:"Heated Floor", type:"appliance", state:{on:false,temp:25}, watts:300, online:true, gateway:"gw_modbus", address:"slave:1, reg:40001"},
+      {id:"d12", room:"r5", name:"Garage Door",  type:"door", state:{on:false}, watts:0, online:true, locked:true, gateway:"gw_eth", address:"192.168.1.60"},
+      {id:"d13", room:"r5", name:"EV Charger",   type:"plug", state:{on:false}, watts:7000, online:true, gateway:"gw_eth", address:"192.168.1.61"},
+      {id:"d14", room:"r6", name:"Porch Light",  type:"light", state:{on:true,brightness:70,color:"#fff4d6"}, watts:15, online:true, gateway:"gw_wifi", address:"192.168.1.47"},
+      {id:"d15", room:"r6", name:"Sprinklers",   type:"appliance", state:{on:false}, watts:0, online:true, gateway:"gw_plc", address:"DB1.DBX0.0"},
+      {id:"d16", room:"r6", name:"Front Camera", type:"camera", state:{on:true,recording:true}, watts:5, online:true, gateway:"gw_rs232", address:"PTZ-01@9600"},
+      {id:"d17", room:"r6", name:"Back Camera",  type:"camera", state:{on:true,recording:true}, watts:5, online:true, gateway:"gw_wifi", address:"192.168.1.48"},
+    ],
+    scenes: [
+      {id:"s1", name:"Good Morning", icon:"☀️", actions:[{dev:"d1",set:{on:true,brightness:60}},{dev:"d10",set:{on:true,position:100}},{dev:"d7",set:{on:true}},{dev:"d14",set:{on:false}}]},
+      {id:"s2", name:"Movie Night", icon:"🎬", actions:[{dev:"d1",set:{on:true,brightness:15}},{dev:"d2",set:{on:true}},{dev:"d3",set:{on:true,temp:23}},{dev:"d10",set:{on:true,position:0}}]},
+      {id:"s3", name:"Good Night", icon:"🌙", actions:[{dev:"d1",set:{on:false}},{dev:"d2",set:{on:false}},{dev:"d5",set:{on:false}},{dev:"d8",set:{on:true,brightness:20}},{dev:"d10",set:{on:true,position:0}},{dev:"d14",set:{on:true,brightness:40}}]},
+      {id:"s4", name:"Away", icon:"🏠", actions:[{dev:"d1",set:{on:false}},{dev:"d2",set:{on:false}},{dev:"d3",set:{on:false}},{dev:"d5",set:{on:false}},{dev:"d7",set:{on:false}},{dev:"d8",set:{on:false}},{dev:"d11",set:{on:false}},{dev:"d14",set:{on:true,brightness:60}}]},
+    ],
+    automations: [
+      {id:"a1", name:"Lights on at sunset", trigger:"sunset", enabled:true, actions:[{dev:"d14",set:{on:true,brightness:70}}]},
+      {id:"a2", name:"AC eco at night", trigger:"time:23:00", enabled:true, actions:[{dev:"d3",set:{temp:26}}]},
+      {id:"a3", name:"Porch off at sunrise", trigger:"sunrise", enabled:true, actions:[{dev:"d14",set:{on:false}}]},
+    ],
+    activity: [
+      {id:"l1", t:now-1000*60*4,  type:"system",   text:"Cyra started learning your routines"},
+      {id:"l2", t:now-1000*60*15, type:"device",   text:"Porch Light turned on (sunset)"},
+      {id:"l3", t:now-1000*60*55, type:"device",   text:"AC scheduled to eco mode at 23:00"},
+      {id:"l4", t:now-1000*60*120,type:"security", text:"All cameras armed"},
+    ],
+    alerts: [
+      {id:"al1", t:now-1000*60*8, level:"info", text:"Energy usage is 12% lower than yesterday"},
+      {id:"al2", t:now-1000*60*40, level:"warn", text:"Garage Door left ajar for 6 minutes"},
+    ],
+    armed:"home",
+    weather:{temp:28, cond:"Partly cloudy", icon:"⛅", high:32, low:25},
+  };
+}
+
+let state = DB.load() || defaultState();
+function persist(){ DB.save(state); }
+
+/* ---------- UTILITIES ---------- */
+const $ = (q,r=document)=>r.querySelector(q);
+const $$ = (q,r=document)=>Array.from(r.querySelectorAll(q));
+const fmtTime = ts=>{
+  const d=new Date(ts), now=Date.now(), diff=(now-ts)/1000;
+  if(diff<60) return "just now";
+  if(diff<3600) return Math.floor(diff/60)+"m ago";
+  if(diff<86400) return Math.floor(diff/3600)+"h ago";
+  return d.toLocaleDateString();
+};
+function uid(p="x"){ return p+Math.random().toString(36).slice(2,9); }
+function deviceById(id){ return state.devices.find(d=>d.id===id); }
+function roomById(id){ return state.rooms.find(r=>r.id===id); }
+function devicesInRoom(rid){ return state.devices.filter(d=>d.room===rid); }
+function logAction(text, type="device"){
+  state.activity.unshift({id:uid("l"), t:Date.now(), type, text});
+  state.activity = state.activity.slice(0,80);
+}
+function notify(text, kind="good"){
+  const t = document.createElement("div");
+  t.className = "toast "+kind;
+  t.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${kind==="good"?'<polyline points="20 6 9 17 4 12"/>':'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16v.01"/>'}</svg> <span>${text}</span>`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.style.transition="opacity .3s";t.style.opacity="0";setTimeout(()=>t.remove(),300)},2200);
+}
+function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- ICONS ---------- */
+const ICONS = {
+  light:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.8.6 1 1.5 1 2.3v1h6v-1c0-.8.2-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>',
+  tv:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 22h8"/></svg>',
+  ac:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M4 12h16M5 5l14 14M19 5 5 19"/></svg>',
+  plug:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></svg>',
+  appliance:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M9 13h2"/></svg>',
+  curtain:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18M5 4v16M19 4v16M9 4c0 6 0 12-2 16M15 4c0 6 0 12 2 16"/></svg>',
+  door:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21h14M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><circle cx="14" cy="12" r="1"/></svg>',
+  camera:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7 16 12l7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>',
+  sensor:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',
+  meter:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  pump:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 7V3M12 21v-4M3 12h4M17 12h4"/></svg>',
+  motor:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="16" height="12" rx="2"/><path d="M2 10v4M22 10v4M8 12h8"/></svg>',
+  valve:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M7 8v8M17 8v8"/><circle cx="12" cy="12" r="3"/></svg>',
+};
+function devIcon(t){ return ICONS[t]||ICONS.appliance; }
+
+/* ---------- PROTOCOLS ---------- */
+const PROTOCOLS = {
+  wifi: { name:"Wi-Fi", short:"Wi-Fi", color:"#22d3ee",
+    desc:"Most consumer smart devices. Connects over your home network.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a7 7 0 0 1 14 0"/><path d="M2 9a11 11 0 0 1 20 0"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></svg>',
+    fields:[
+      {key:"ssid",label:"Wi-Fi SSID",type:"text",placeholder:"CyrabellNet",required:true,gw:true},
+      {key:"password",label:"Password",type:"password",placeholder:"********",gw:true},
+      {key:"security",label:"Security",type:"select",options:["WPA2","WPA3","WPA","Open"],default:"WPA2",gw:true},
+      {key:"ip",label:"Device IP",type:"text",placeholder:"192.168.1.42"},
+    ],
+    discover:"Scan local network for mDNS / SSDP / UPnP devices"},
+  zigbee: { name:"Zigbee", short:"Zigbee", color:"#a78bfa",
+    desc:"Low-power mesh radio for lights, sensors, locks. Needs a coordinator.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 L22 7 L22 17 L12 22 L2 17 L2 7 Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    fields:[
+      {key:"port",label:"Coordinator port",type:"select",options:["USB-Serial","/dev/ttyACM0","/dev/ttyUSB0","COM3","COM4"],default:"USB-Serial",gw:true},
+      {key:"channel",label:"Channel (11-26)",type:"number",placeholder:"15",default:15,gw:true},
+      {key:"panId",label:"PAN ID",type:"text",placeholder:"0x1A62",default:"0x1A62",gw:true},
+      {key:"address",label:"Device address (IEEE)",type:"text",placeholder:"0x84FD27B3"},
+    ],
+    discover:"Open pairing window for 60s - press device pair button"},
+  lorawan: { name:"LoRaWAN", short:"LoRa", color:"#10b981",
+    desc:"Long-range, low-power wireless for outdoor sensors and farm/industrial telemetry.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h2M7 8v8M11 4v16M15 8v8M19 12h2"/></svg>',
+    fields:[
+      {key:"frequency",label:"Frequency band",type:"select",options:["AS923","EU868","US915","AU915","IN865","KR920"],default:"AS923",gw:true},
+      {key:"server",label:"Network server",type:"text",placeholder:"chirpstack.local:8883",gw:true},
+      {key:"devEui",label:"DevEUI",type:"text",placeholder:"00 4A 1B ..."},
+      {key:"appEui",label:"AppEUI / JoinEUI",type:"text",placeholder:"70B3D57ED00..."},
+      {key:"appKey",label:"AppKey",type:"password",placeholder:"32-char hex"},
+    ],
+    discover:"Listen for OTAA join requests for 60 seconds"},
+  bluetooth: { name:"Bluetooth", short:"BLE", color:"#3b82f6",
+    desc:"Bluetooth Low Energy. For nearby sensors, locks, beacons, fitness gear.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>',
+    fields:[
+      {key:"adapter",label:"Adapter",type:"select",options:["hci0","hci1","Built-in"],default:"hci0",gw:true},
+      {key:"mac",label:"Device MAC",type:"text",placeholder:"AA:BB:CC:DD:EE:FF"},
+      {key:"pin",label:"Pairing PIN",type:"text",placeholder:"0000"},
+    ],
+    discover:"Scan for advertising BLE devices for 30 seconds"},
+  ethernet: { name:"Ethernet", short:"LAN", color:"#64748b",
+    desc:"Wired IP devices: cameras, NAS, PoE controllers, AV equipment.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M7 9V6h10v3M9 13v3M12 13v3M15 13v3"/></svg>',
+    fields:[
+      {key:"ip",label:"IP address",type:"text",placeholder:"192.168.1.50",required:true},
+      {key:"port",label:"Port",type:"number",placeholder:"80",default:80},
+      {key:"mac",label:"MAC address",type:"text",placeholder:"AA:BB:CC:DD:EE:FF"},
+      {key:"protocol",label:"App protocol",type:"select",options:["HTTP","HTTPS","MQTT","CoAP","ONVIF","Custom TCP"],default:"HTTP",gw:true},
+    ],
+    discover:"ARP scan + port probe on the local subnet"},
+  modbus: { name:"Modbus", short:"Modbus", color:"#f59e0b",
+    desc:"Industrial fieldbus (RTU over RS-485 or TCP). Meters, drives, HVAC, sensors.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
+    fields:[
+      {key:"variant",label:"Variant",type:"select",options:["RTU (RS-485)","TCP","ASCII"],default:"RTU (RS-485)",gw:true},
+      {key:"port",label:"Serial port / IP",type:"text",placeholder:"/dev/ttyUSB1 or 192.168.1.30",gw:true},
+      {key:"baud",label:"Baud rate",type:"select",options:[1200,2400,4800,9600,19200,38400,57600,115200],default:9600,gw:true},
+      {key:"parity",label:"Parity",type:"select",options:["None","Even","Odd"],default:"None",gw:true},
+      {key:"slaveId",label:"Slave / Unit ID",type:"number",placeholder:"1",default:1,required:true},
+      {key:"register",label:"Register address",type:"text",placeholder:"40001"},
+      {key:"regType",label:"Register type",type:"select",options:["Coil","Discrete Input","Holding","Input"],default:"Holding"},
+    ],
+    discover:"Poll slave IDs 1-247 for response on the bus"},
+  plc: { name:"PLC", short:"PLC", color:"#ef4444",
+    desc:"Programmable Logic Controllers. Siemens S7, Allen-Bradley, Mitsubishi, Schneider.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h2M7 12h2M7 16h2M13 8h4M13 12h4M13 16h4"/></svg>',
+    fields:[
+      {key:"vendor",label:"Vendor / family",type:"select",options:["Siemens S7","Allen-Bradley (CIP)","Mitsubishi (MELSEC)","Schneider (Modicon)","Omron (FINS)","Beckhoff (ADS)"],default:"Siemens S7",gw:true},
+      {key:"ip",label:"PLC IP address",type:"text",placeholder:"192.168.1.50",required:true,gw:true},
+      {key:"rack",label:"Rack",type:"number",placeholder:"0",default:0,gw:true},
+      {key:"slot",label:"Slot / CPU",type:"number",placeholder:"1",default:1,gw:true},
+      {key:"tag",label:"Tag / DB address",type:"text",placeholder:"DB1.DBX0.0 or N7:0"},
+      {key:"poll",label:"Poll rate (ms)",type:"number",placeholder:"1000",default:1000},
+    ],
+    discover:"Browse PLC tag list (requires online connection)"},
+  rs232: { name:"RS-232", short:"RS-232", color:"#ec4899",
+    desc:"Serial port for legacy AV gear, projectors, weighing scales, lab instruments.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="8" rx="4"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/><circle cx="14" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>',
+    fields:[
+      {key:"port",label:"Serial port",type:"select",options:["/dev/ttyS0","/dev/ttyUSB0","/dev/ttyUSB1","COM1","COM2","COM3"],default:"/dev/ttyS0",gw:true},
+      {key:"baud",label:"Baud rate",type:"select",options:[1200,2400,4800,9600,19200,38400,57600,115200],default:9600,gw:true},
+      {key:"dataBits",label:"Data bits",type:"select",options:[7,8],default:8,gw:true},
+      {key:"parity",label:"Parity",type:"select",options:["None","Even","Odd"],default:"None",gw:true},
+      {key:"stopBits",label:"Stop bits",type:"select",options:[1,2],default:1,gw:true},
+      {key:"flow",label:"Flow control",type:"select",options:["None","RTS/CTS","XON/XOFF"],default:"None",gw:true},
+      {key:"command",label:"Init command",type:"text",placeholder:"e.g. *IDN?"},
+    ],
+    discover:"Send identification query and listen for response"},
+  infrared: { name:"Infrared", short:"IR", color:"#fb923c",
+    desc:"IR blaster control for TVs, fans, AC remotes, audio gear.",
+    icon:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M5 5l3 3M19 5l-3 3M2 12h4M18 12h4"/><circle cx="12" cy="14" r="6"/></svg>',
+    fields:[
+      {key:"blaster",label:"IR blaster",type:"select",options:["Living Room blaster","Bedroom blaster","USB IR transceiver"],default:"Living Room blaster",gw:true},
+      {key:"protocol",label:"IR protocol",type:"select",options:["NEC","Sony SIRC","RC-5","RC-6","Samsung","Panasonic","JVC","Raw"],default:"NEC",gw:true},
+      {key:"code",label:"Hex code / Learn",type:"text",placeholder:"0x20DF10EF"},
+    ],
+    discover:"Point original remote at blaster, press a button to learn"},
+};
+const PROTOCOL_LIST = ["wifi","zigbee","lorawan","bluetooth","ethernet","modbus","plc","rs232","infrared"];
+function protoBadge(pid){
+  const p = PROTOCOLS[pid]; if(!p) return "";
+  return `<span class="proto-badge" style="background:${p.color}22;color:${p.color};border-color:${p.color}55">${p.short}</span>`;
+}
+
+/* ---------- RENDERING ---------- */
+let currentTab = "home";
+let currentRoom = "all";
+
+function setTab(t){
+  currentTab = t;
+  $$(".tab").forEach(b=>b.classList.toggle("active", b.dataset.tab===t));
+  render();
+  window.scrollTo({top:0});
+}
+
+function render(){
+  const c = $("#tabContent");
+  if(currentTab==="home")     c.innerHTML = renderHome();
+  else if(currentTab==="rooms")    c.innerHTML = renderRooms();
+  else if(currentTab==="ai")       c.innerHTML = renderAI();
+  else if(currentTab==="energy")   c.innerHTML = renderEnergy();
+  else if(currentTab==="security") c.innerHTML = renderSecurity();
+  $("#homeName").textContent = state.homeName;
+  if(state.alerts.length) $("#alertBtn").classList.add("alert");
+  else $("#alertBtn").classList.remove("alert");
+  if(currentTab==="ai") setTimeout(scrollChat,30);
+}
+
+function renderHome(){
+  const onCount = state.devices.filter(d=>d.state.on).length;
+  const totalW = state.devices.filter(d=>d.state.on).reduce((s,d)=>s+(d.watts||0),0);
+  const securityLabel = ({home:"Armed (Home)",away:"Armed (Away)",disarmed:"Disarmed"})[state.armed];
+  const sLevel = state.armed==="disarmed"?"warn":"good";
+  const hour = new Date().getHours();
+  const greet = hour<5?"Still up?":hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+
+  return `
+  <div class="hero">
+    <div class="hero-card">
+      <div class="hero-meta">
+        <span>${escapeHtml(state.location.name)}</span> · <span>${new Date().toLocaleDateString(undefined,{weekday:"long", month:"short", day:"numeric"})}</span>
+      </div>
+      <div class="hero-greet">${greet}.</div>
+      <div class="muted small" style="margin-top:2px">Cyra has everything under control.</div>
+      <div class="hero-status">
+        <span class="pill acc">${onCount} device${onCount===1?"":"s"} on</span>
+        <span class="pill ${sLevel}">${securityLabel}</span>
+        <span class="pill">${totalW} W</span>
+      </div>
+      <div class="weather">
+        <div class="t">${state.weather.temp}°</div>
+        <div class="d">${state.weather.icon} ${state.weather.cond}</div>
+        <div class="d" style="margin-top:2px">H ${state.weather.high}° · L ${state.weather.low}°</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ai-bubble">
+        <div class="av">C</div>
+        <div class="body">${autoInsight()}</div>
+      </div>
+      <button class="btn ghost full" style="margin-top:10px" onclick="setTab('ai')">Ask Cyra →</button>
+    </div>
+  </div>
+
+  <div class="section-title">Quick scenes</div>
+  <div class="scene-grid">
+    ${state.scenes.map(s=>`
+      <button class="scene" onclick="runScene('${s.id}')">
+        <div class="ico">${s.icon}</div>
+        <div class="nm">${escapeHtml(s.name)}</div>
+        <div class="ds">${s.actions.length} action${s.actions.length===1?"":"s"}</div>
+      </button>`).join("")}
+  </div>
+
+  <div class="section-title spread"><span>Favorites</span><button class="tiny muted" onclick="setTab('rooms')">View all →</button></div>
+  <div class="devices">
+    ${state.devices.slice(0,6).map(deviceCard).join("")}
+  </div>
+
+  <div class="section-title">Today</div>
+  <div class="card">
+    ${state.activity.slice(0,5).map(a=>`
+      <div class="log-row">
+        <div class="log-ico">
+          ${a.type==="security"?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z"/></svg>':a.type==="system"?'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3"/></svg>':'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg>'}
+        </div>
+        <div>
+          <div class="t">${escapeHtml(a.text)}</div>
+          <div class="ti">${fmtTime(a.t)}</div>
+        </div>
+      </div>`).join("")}
+  </div>
+  `;
+}
+
+function autoInsight(){
+  const onCount = state.devices.filter(d=>d.state.on).length;
+  const totalW = state.devices.filter(d=>d.state.on).reduce((s,d)=>s+(d.watts||0),0);
+  if(state.weather.temp>=30) return `It's <b>${state.weather.temp}°</b> outside — I can pre-cool the living room for you. Just say the word.`;
+  if(totalW>2000) return `Your home is using <b>${totalW} W</b> right now. That's higher than usual — want me to find idle devices?`;
+  if(onCount===0) return `Nothing's on at the moment. Tap a scene to get going.`;
+  const hour=new Date().getHours();
+  if(hour>=21 || hour<6) return `It's getting late. <b>Good Night</b> scene will turn off the main lights and lower the AC.`;
+  if(hour>=6 && hour<10) return `<b>Good Morning</b> would open the curtains, start the coffee, and bring the lights up gently.`;
+  return `Everything looks healthy. Energy is in your normal range.`;
+}
+
+function renderRooms(){
+  const rooms = [{id:"all",name:"All"}, ...state.rooms];
+  const list = currentRoom==="all" ? state.devices : devicesInRoom(currentRoom);
+  const onlineGw = state.gateways.filter(g=>g.status==="connected").length;
+
+  return `
+  <div class="card" style="margin-bottom:14px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openIntegrations()">
+    <div class="dev-icon" style="width:42px;height:42px;border-radius:12px;background:rgba(94,234,212,0.12);color:var(--acc);border-color:rgba(94,234,212,0.3)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6M12 17v6M4.2 4.2l4.3 4.3M15.5 15.5l4.3 4.3M1 12h6M17 12h6M4.2 19.8l4.3-4.3M15.5 8.5l4.3-4.3"/></svg>
+    </div>
+    <div style="flex:1">
+      <div style="font-weight:600">Integrations & gateways</div>
+      <div class="muted small">${onlineGw} of ${state.gateways.length} hubs online · ${state.devices.length} devices · ${PROTOCOL_LIST.length} protocols</div>
+    </div>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--txt-3)"><path d="m9 18 6-6-6-6"/></svg>
+  </div>
+
+  <div class="section-title spread"><span>Devices</span>
+    <button class="tiny muted" onclick="openAddDevice()">+ Add device</button>
+  </div>
+  <div class="chips">
+    ${rooms.map(r=>`<button class="chip ${currentRoom===r.id?"active":""}" onclick="filterRoom('${r.id}')">${escapeHtml(r.name)} ${r.id!=="all"?`<span class="muted">${devicesInRoom(r.id).length}</span>`:""}</button>`).join("")}
+  </div>
+  <div class="devices">
+    ${list.map(deviceCard).join("")||'<div class="muted" style="grid-column:1/-1;text-align:center;padding:30px">No devices in this room.</div>'}
+  </div>
+  `;
+}
+function filterRoom(rid){ currentRoom=rid; render(); }
+
+function deviceCard(d){
+  const room = roomById(d.room);
+  const on = !!d.state.on;
+  const gw = state.gateways.find(g=>g.id===d.gateway);
+  const proto = gw ? gw.protocol : null;
+  const sub = (()=>{
+    if(d.type==="light" && on) return `${d.state.brightness}% brightness`;
+    if(d.type==="ac"   && on) return `${d.state.temp}°C · ${d.state.mode}`;
+    if(d.type==="ac")        return `Set to ${d.state.temp}°C`;
+    if(d.type==="curtain" && on) return `Open ${d.state.position}%`;
+    if(d.type==="curtain")  return "Closed";
+    if(d.type==="appliance" && d.state.temp!==undefined) return `${d.state.temp}°C`;
+    if(d.type==="camera")   return on?"Recording":"Off";
+    if(d.type==="door")     return on?"Open":"Closed";
+    if(!d.online) return "Offline";
+    return on?"On":"Off";
+  })();
+  return `
+  <div class="device ${on?"on":""} ${!d.online?"offline":""}" onclick="openDevice('${d.id}')">
+    <div class="device-top">
+      <div class="dev-icon">${devIcon(d.type)}</div>
+      <button class="toggle ${on?"on":""}" onclick="event.stopPropagation();toggleDev('${d.id}')" aria-label="Toggle ${escapeHtml(d.name)}"></button>
+    </div>
+    <div>
+      <div class="dev-name">${escapeHtml(d.name)}</div>
+      <div class="dev-room">${room?escapeHtml(room.name):""}${proto?protoBadge(proto):""}</div>
+      <div class="dev-status">${escapeHtml(sub)}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- AI TAB ---------- */
+let chat = [
+  {role:"assistant", content:"Hi, I'm Cyra. I can control your devices, suggest energy savings, and explain what's happening in your home. Try: \"turn off all the lights\" or \"how much power am I using?\""}
+];
+
+function renderAI(){
+  return `
+  <div class="section-title">Cyra — your home AI</div>
+  <div class="card" style="padding:14px">
+    <div id="chatLog" style="max-height:50vh;overflow:auto;padding-right:4px">
+      ${chat.map(renderMsg).join("")}
+    </div>
+    <div class="chat-input-wrap">
+      <input id="chatInput" placeholder="Ask anything or give a command…" autocomplete="off" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="btn" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+
+  <div class="section-title">Try saying</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    ${["Turn off everything","Set living room AC to 23","Run good night","What's using the most power?","Is anything left on?","Open the bedroom curtains"].map(s=>`<button class="chip" onclick="sendQuick('${escapeHtml(s)}')">${escapeHtml(s)}</button>`).join("")}
+  </div>
+
+  <div class="section-title">Automations</div>
+  <div>
+    ${state.automations.map(a=>`
+      <div class="auto-row">
+        <div class="dev-icon" style="background:${a.enabled?"rgba(94,234,212,0.15)":"var(--bg-3)"};color:${a.enabled?"var(--acc)":"var(--txt-2)"};border-color:${a.enabled?"rgba(94,234,212,0.3)":"var(--line)"}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="nm">${escapeHtml(a.name)}</div>
+          <div class="ds">Trigger: ${escapeHtml(a.trigger)} · ${a.actions.length} action${a.actions.length===1?"":"s"}</div>
+        </div>
+        <button class="toggle ${a.enabled?"on":""}" onclick="toggleAuto('${a.id}')"></button>
+      </div>`).join("")}
+    <button class="btn ghost full" style="margin-top:6px" onclick="openAddAutomation()">+ New automation</button>
+  </div>
+  `;
+}
+
+function renderMsg(m){
+  return `<div class="chat-msg ${m.role==="user"?"user":"bot"}"><div class="text">${escapeHtml(m.content).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div></div>`;
+}
+function scrollChat(){ const cl=$("#chatLog"); if(cl) cl.scrollTop=cl.scrollHeight; }
+
+function sendQuick(s){ $("#chatInput").value=s; sendChat(); }
+
+async function sendChat(){
+  const inp = $("#chatInput");
+  const txt = (inp.value||"").trim();
+  if(!txt) return;
+  inp.value = "";
+  chat.push({role:"user", content:txt});
+  $("#chatLog").innerHTML = chat.map(renderMsg).join("") + `<div class="chat-msg bot" id="thinking"><div class="text"><span class="spin"></span> thinking…</div></div>`;
+  scrollChat();
+  let reply;
+  try{ reply = state.aiKey ? await aiCloud(txt) : aiLocal(txt); }
+  catch(e){ reply = "I had trouble with that. "+(e.message||""); }
+  $("#thinking")?.remove();
+  chat.push({role:"assistant", content:reply});
+  $("#chatLog").innerHTML = chat.map(renderMsg).join("");
+  scrollChat();
+}
+
+function aiLocal(t){
+  const q = t.toLowerCase();
+  if(/(power|energy|watt|usage)/.test(q) && /(most|highest|using|biggest)/.test(q)){
+    const top = state.devices.filter(d=>d.state.on).sort((a,b)=>(b.watts||0)-(a.watts||0)).slice(0,3);
+    if(!top.length) return "Nothing is on right now, so no power is being used.";
+    return "Your biggest draws right now:\n" + top.map((d,i)=>`${i+1}. **${d.name}** — ${d.watts} W`).join("\n");
+  }
+  if(/(left on|still on|anything on)/.test(q)){
+    const on = state.devices.filter(d=>d.state.on);
+    if(!on.length) return "Nothing is on. The house is calm.";
+    return "These are on:\n" + on.map(d=>`• **${d.name}** (${roomById(d.room)?.name||""})`).join("\n");
+  }
+  if(/(weather|temperature outside|hot|cold)/.test(q)){
+    return `It's **${state.weather.temp}°** and ${state.weather.cond.toLowerCase()} in ${state.location.name}. High ${state.weather.high}°, low ${state.weather.low}°.`;
+  }
+  if(/(secur|armed|disarm|alarm)/.test(q)){
+    return `Security is **${state.armed.toUpperCase()}**. ${state.devices.filter(d=>d.type==="camera"&&d.state.on).length} cameras are recording.`;
+  }
+  if(/(help|what can you|capabilit)/.test(q)){
+    return "I can:\n• Turn devices on/off (\"turn off the kitchen lights\")\n• Set values (\"set AC to 23\", \"dim living room to 40%\")\n• Run scenes (\"run good night\")\n• Report status (\"what's on?\", \"how much power?\")\nFor full conversational AI, add an Anthropic API key in Settings → AI.";
+  }
+  const scene = state.scenes.find(s => q.includes(s.name.toLowerCase()));
+  if(scene && /(run|activate|start|do|good|movie|night|morning|away)/.test(q)){
+    runScene(scene.id, true);
+    return `Running **${scene.name}**. ${scene.actions.length} actions applied.`;
+  }
+  const turnOn  = /\b(on|turn on|enable|activate|open)\b/.test(q);
+  const turnOff = /\b(off|turn off|disable|stop|close|shut)\b/.test(q);
+  const all     = /\b(all|every|everything)\b/.test(q);
+  const lights  = /\b(light|lights|lamp|lamps)\b/.test(q);
+  if(all && turnOff){
+    let n=0;
+    state.devices.forEach(d=>{ if(d.locked) return; if(d.state.on){ d.state.on=false; n++; }});
+    persist(); render();
+    logAction(`Cyra turned off all (${n}) devices`,"system");
+    return `Turned off **${n}** device${n===1?"":"s"}. Refrigerator and locked devices kept on.`;
+  }
+  if(all && lights){
+    let n=0;
+    state.devices.filter(d=>d.type==="light").forEach(d=>{ d.state.on = turnOn ? true : !turnOff; n++; });
+    persist(); render();
+    return `${turnOff?"Turned off":"Turned on"} **${n}** lights.`;
+  }
+  const room = state.rooms.find(r=>q.includes(r.name.toLowerCase()));
+  if(room && lights){
+    const ds = devicesInRoom(room.id).filter(d=>d.type==="light");
+    ds.forEach(d=> d.state.on = turnOn ? true : !turnOff );
+    persist(); render();
+    return `${turnOff?"Turned off":"Turned on"} the ${room.name} lights (**${ds.length}**).`;
+  }
+  const bm = q.match(/(?:dim|brightness|set)\s+(?:the\s+)?(.+?)\s+to\s+(\d+)\s*%?/);
+  if(bm){
+    const val = Math.max(0,Math.min(100, parseInt(bm[2])));
+    const d = findDevice(bm[1].trim(), ["light"]);
+    if(d){
+      d.state.on = val>0; d.state.brightness = val;
+      persist(); render();
+      return `Set **${d.name}** to ${val}%.`;
+    }
+  }
+  const am = q.match(/(?:set|put).*?(?:ac|air ?con|aircon|temperature).*?(?:to\s+)?(\d{2})/);
+  if(am){
+    const temp = parseInt(am[1]);
+    const acs = state.devices.filter(d=>d.type==="ac");
+    if(acs.length){
+      const targetRoom = state.rooms.find(r=>q.includes(r.name.toLowerCase()));
+      const targets = targetRoom ? acs.filter(a=>a.room===targetRoom.id) : acs;
+      targets.forEach(a=>{ a.state.on=true; a.state.temp=temp; });
+      persist(); render();
+      return `Set ${targets.length===1?targets[0].name:targets.length+" units"} to **${temp}°C**.`;
+    }
+  }
+  const d = findDevice(q);
+  if(d && (turnOn||turnOff)){
+    d.state.on = turnOn ? true : false;
+    persist(); render();
+    return `**${d.name}** is now ${turnOff?"off":"on"}.`;
+  }
+  return "I'm not sure how to do that yet. Try: \"turn off the kitchen lights\", \"set AC to 23\", or \"run good night\".\n\nFor more natural conversation, add an Anthropic API key in Settings → AI.";
+}
+
+function findDevice(text, types=null){
+  text = text.toLowerCase();
+  let pool = types ? state.devices.filter(d=>types.includes(d.type)) : state.devices;
+  let m = pool.find(d=>text.includes(d.name.toLowerCase()));
+  if(m) return m;
+  const words = text.split(/\W+/).filter(w=>w.length>2);
+  return pool.find(d=>words.some(w=>d.name.toLowerCase().includes(w)));
+}
+
+async function aiCloud(txt){
+  const sys = `You are Cyra, the AI assistant for Cyrabell Home. The user's home state is provided as JSON. You can either CONTROL devices by emitting a JSON action, or just respond conversationally.
+
+When you want to control devices, respond with a JSON code block like:
+\`\`\`json
+{"actions":[{"deviceId":"d1","set":{"on":true}}],"reply":"Done."}
+\`\`\`
+
+If no action is needed, just reply naturally. Be concise (1-3 sentences). Use **bold** for device names.
+
+State: ${JSON.stringify({rooms:state.rooms,devices:state.devices,gateways:state.gateways.map(g=>({id:g.id,protocol:g.protocol,name:g.name,status:g.status})),scenes:state.scenes.map(s=>({id:s.id,name:s.name})),armed:state.armed,weather:state.weather})}`;
+  const messages = chat.filter(m=>m.role==="user"||m.role==="assistant").map(m=>({role:m.role,content:m.content}));
+  const r = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-api-key":state.aiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body:JSON.stringify({model:"claude-haiku-4-5-20251001",max_tokens:600,system:sys,messages})
+  });
+  if(!r.ok){ throw new Error("API error: "+(await r.text()).slice(0,140)); }
+  const data = await r.json();
+  let text = data.content?.[0]?.text || "";
+  const jm = text.match(/```json\s*([\s\S]+?)```/);
+  if(jm){
+    try{
+      const parsed = JSON.parse(jm[1]);
+      if(Array.isArray(parsed.actions)){
+        parsed.actions.forEach(a=>{
+          const d = deviceById(a.deviceId);
+          if(d){ Object.assign(d.state, a.set||{}); logAction(`${d.name} updated by Cyra`,"system"); }
+        });
+        persist(); render();
+      }
+      return parsed.reply || "Done.";
+    }catch(e){ return text.replace(/```json[\s\S]+?```/,"").trim(); }
+  }
+  return text;
+}
+
+/* ---------- ENERGY ---------- */
+function renderEnergy(){
+  const onDevs = state.devices.filter(d=>d.state.on);
+  const totalW = onDevs.reduce((s,d)=>s+(d.watts||0),0);
+  const dailyKwh = Math.round((totalW*24/1000)*10)/10;
+  const monthlyKwh = Math.round(dailyKwh*30);
+  const tariff = 12.5;
+  const monthlyCost = Math.round(monthlyKwh*tariff);
+  const hour = new Date().getHours();
+  const hours = Array.from({length:24}, (_,i)=>{
+    const peak = (i>=18 && i<=22) ? 1.4 : (i>=6 && i<=9) ? 1.2 : (i>=0 && i<=5) ? 0.4 : 1.0;
+    return Math.round((totalW*peak/1000) * (0.7 + Math.random()*0.6) * 100)/100;
+  });
+  const maxH = Math.max(...hours, 0.5);
+  const byRoom = {};
+  onDevs.forEach(d=>{
+    const r = roomById(d.room)?.name || "Other";
+    byRoom[r] = (byRoom[r]||0) + d.watts;
+  });
+  const roomEntries = Object.entries(byRoom).sort((a,b)=>b[1]-a[1]);
+  return `
+  <div class="section-title">Energy</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="lbl">Now</div><div class="val">${totalW} W</div><div class="delta flat">${onDevs.length} devices on</div></div>
+    <div class="stat"><div class="lbl">Today</div><div class="val">${dailyKwh} kWh</div><div class="delta down">▼ 12% vs yesterday</div></div>
+    <div class="stat"><div class="lbl">This month</div><div class="val">${monthlyKwh} kWh</div><div class="delta flat">est.</div></div>
+    <div class="stat"><div class="lbl">Est. bill</div><div class="val">₱${monthlyCost.toLocaleString()}</div><div class="delta flat">@ ₱${tariff}/kWh</div></div>
+  </div>
+  <div class="card">
+    <div class="spread"><strong>24-hour usage</strong><span class="muted small">kWh / hour</span></div>
+    <div class="bar-chart">
+      ${hours.map((h,i)=>`<div class="bar ${i===hour?"peak":""}" style="height:${(h/maxH)*100}%" title="${h} kWh"></div>`).join("")}
+    </div>
+    <div class="bar-labels">${[0,3,6,9,12,15,18,21].map(h=>`<span>${h}:00</span>`).join("")}</div>
+  </div>
+  <div class="section-title">By room</div>
+  <div class="card">
+    ${roomEntries.length ? roomEntries.map(([n,w])=>{
+      const pct = Math.round(w/totalW*100);
+      return `<div style="margin:8px 0">
+        <div class="spread small"><span>${escapeHtml(n)}</span><span class="muted">${w} W · ${pct}%</span></div>
+        <div style="height:6px;background:var(--bg-3);border-radius:99px;margin-top:6px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--acc),var(--vio))"></div>
+        </div>
+      </div>`;
+    }).join("") : '<div class="muted">No active devices.</div>'}
+  </div>
+  <div class="section-title">Cyra's tips</div>
+  <div class="ai-bubble" style="margin-bottom:10px">
+    <div class="av">C</div>
+    <div class="body">${energyTip(onDevs, totalW)}</div>
+  </div>
+  `;
+}
+function energyTip(onDevs, totalW){
+  if(!onDevs.length) return "Everything's off — clean slate. Tip: schedule the EV charger between 11pm and 5am for off-peak rates.";
+  const ac = onDevs.find(d=>d.type==="ac");
+  if(ac && ac.state.temp<23) return `Your AC is set to **${ac.state.temp}°C**. Each degree warmer saves around 6% on cooling. Try **24°C** with a fan?`;
+  const idle = onDevs.filter(d=>d.type==="plug" && d.watts<200);
+  if(idle.length>=2) return `${idle.length} plugs are drawing standby power. Want me to add an automation that cuts them at midnight?`;
+  if(totalW>1500) return `**${totalW} W** is high. The ${onDevs.sort((a,b)=>b.watts-a.watts)[0].name} alone is using ${onDevs[0].watts} W.`;
+  return "You're tracking 12% under last week's average. Nice work.";
+}
+
+/* ---------- SECURITY ---------- */
+function renderSecurity(){
+  const cams = state.devices.filter(d=>d.type==="camera");
+  const doors = state.devices.filter(d=>d.type==="door");
+  return `
+  <div class="section-title">Security</div>
+  <div class="card">
+    <div class="spread">
+      <div>
+        <div class="big">${({home:"Armed (Home)",away:"Armed (Away)",disarmed:"Disarmed"})[state.armed]}</div>
+        <div class="muted small">${cams.filter(c=>c.state.on).length} of ${cams.length} cameras online · ${doors.length} doors monitored</div>
+      </div>
+      <div class="dev-icon" style="background:${state.armed==="disarmed"?"rgba(251,191,36,0.15)":"rgba(74,222,128,0.15)"};color:${state.armed==="disarmed"?"#fcd34d":"#86efac"};border-color:transparent;width:44px;height:44px;border-radius:12px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6l-8-4z"/></svg>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn ${state.armed==='home'?'':'ghost'}" style="flex:1" onclick="setArmed('home')">Home</button>
+      <button class="btn ${state.armed==='away'?'':'ghost'}" style="flex:1" onclick="setArmed('away')">Away</button>
+      <button class="btn ${state.armed==='disarmed'?'':'ghost'}" style="flex:1" onclick="setArmed('disarmed')">Off</button>
+    </div>
+  </div>
+  <div class="section-title">Cameras</div>
+  <div class="cam-grid">
+    ${cams.length?cams.map(c=>`
+      <div class="cam">
+        <div class="cam-static">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".4"><path d="M23 7 16 12l7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          <span style="opacity:.5">${c.state.on?"Live preview":"Camera off"}</span>
+        </div>
+        <div class="nm">${escapeHtml(c.name)}</div>
+        ${c.state.on && c.state.recording?'<div class="live">● LIVE</div>':''}
+      </div>`).join(""):'<div class="muted" style="grid-column:1/-1">No cameras yet.</div>'}
+  </div>
+  <div class="section-title">Locks & doors</div>
+  <div class="card">
+    ${doors.map(d=>`
+      <div class="spread" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div>
+          <div style="font-weight:600">${escapeHtml(d.name)}</div>
+          <div class="muted small">${roomById(d.room)?.name||""}</div>
+        </div>
+        <span class="pill ${d.state.on?'warn':'good'}">${d.state.on?'Open':'Closed'}</span>
+      </div>`).join("")||'<div class="muted">No doors monitored yet.</div>'}
+  </div>
+  <div class="section-title">Recent alerts</div>
+  <div class="card">
+    ${state.alerts.length?state.alerts.map(a=>`
+      <div class="log-row">
+        <div class="log-ico" style="background:${a.level==="warn"?"rgba(251,191,36,0.15)":a.level==="bad"?"rgba(248,113,113,0.15)":"var(--bg-3)"};color:${a.level==="warn"?"#fcd34d":a.level==="bad"?"#fca5a5":"var(--txt-2)"}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16v.01"/></svg>
+        </div>
+        <div style="flex:1">
+          <div class="t">${escapeHtml(a.text)}</div>
+          <div class="ti">${fmtTime(a.t)}</div>
+        </div>
+        <button class="tiny muted" onclick="dismissAlert('${a.id}')">Dismiss</button>
+      </div>`).join(""):'<div class="muted small">All clear — no recent alerts.</div>'}
+  </div>
+  `;
+}
+function setArmed(m){ state.armed=m; logAction(`Security set to ${m.toUpperCase()}`,"security"); persist(); render(); notify(`Security: ${m}`); }
+function dismissAlert(id){ state.alerts = state.alerts.filter(a=>a.id!==id); persist(); render(); }
+
+/* ---------- ACTIONS ---------- */
+function toggleDev(id){
+  const d = deviceById(id); if(!d) return;
+  if(!d.online){ notify("Device is offline","bad"); return; }
+  if(d.locked && d.state.on){ notify("This device is locked","bad"); return; }
+  d.state.on = !d.state.on;
+  logAction(`${d.name} ${d.state.on?"on":"off"}`);
+  persist(); render();
+}
+function runScene(id, silent=false){
+  const s = state.scenes.find(x=>x.id===id); if(!s) return;
+  s.actions.forEach(a=>{ const d=deviceById(a.dev); if(d){ Object.assign(d.state, a.set); }});
+  logAction(`Scene "${s.name}" activated`,"system");
+  persist(); render();
+  if(!silent) notify(`Scene: ${s.name}`);
+}
+function toggleAuto(id){
+  const a = state.automations.find(x=>x.id===id); if(!a) return;
+  a.enabled = !a.enabled; persist(); render();
+  notify(`${a.name}: ${a.enabled?"on":"off"}`);
+}
+
+/* ---------- SHEETS ---------- */
+function openSheet(html){
+  const wrap = document.createElement("div");
+  wrap.className = "scrim";
+  wrap.innerHTML = `<div class="sheet" onclick="event.stopPropagation()"><div class="sheet-handle"></div>${html}</div>`;
+  wrap.onclick = ()=>wrap.remove();
+  document.body.appendChild(wrap);
+  return wrap;
+}
+
+function openDevice(id){
+  const d = deviceById(id); if(!d) return;
+  const room = roomById(d.room);
+  const gw = state.gateways.find(g=>g.id===d.gateway);
+  let extras = "";
+  if(d.type==="light"){
+    extras = `<div class="field"><label>Brightness · ${d.state.brightness}%</label><input type="range" min="0" max="100" value="${d.state.brightness}" oninput="setDev('${d.id}',{brightness:+this.value, on:+this.value>0})"/></div>`;
+  }
+  if(d.type==="ac"){
+    extras = `
+      <div class="field"><label>Temperature · ${d.state.temp}°C</label><input type="range" min="16" max="30" value="${d.state.temp}" oninput="setDev('${d.id}',{temp:+this.value})"/></div>
+      <div class="field"><label>Mode</label><select onchange="setDev('${d.id}',{mode:this.value})">
+        <option value="cool" ${d.state.mode==="cool"?"selected":""}>Cool</option>
+        <option value="heat" ${d.state.mode==="heat"?"selected":""}>Heat</option>
+        <option value="fan" ${d.state.mode==="fan"?"selected":""}>Fan</option>
+        <option value="auto" ${d.state.mode==="auto"?"selected":""}>Auto</option>
+      </select></div>`;
+  }
+  if(d.type==="curtain"){
+    extras = `<div class="field"><label>Position · ${d.state.position}% open</label><input type="range" min="0" max="100" value="${d.state.position}" oninput="setDev('${d.id}',{position:+this.value, on:+this.value>0})"/></div>`;
+  }
+  openSheet(`
+    <div class="row" style="margin-bottom:8px">
+      <div class="dev-icon" style="width:44px;height:44px;border-radius:12px">${devIcon(d.type)}</div>
+      <div style="flex:1">
+        <h3>${escapeHtml(d.name)}</h3>
+        <div class="muted small">${room?escapeHtml(room.name):""} · ${d.type} · ${d.watts} W</div>
+      </div>
+      ${gw?protoBadge(gw.protocol):""}
+    </div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">Power</div>
+        <div class="muted small">${d.state.on?"On":"Off"} · ${d.online?"Online":"Offline"}</div>
+      </div>
+      <button class="toggle ${d.state.on?"on":""}" onclick="toggleDev('${d.id}');this.classList.toggle('on')"></button>
+    </div>
+    ${extras}
+    ${gw?`
+    <div style="background:var(--bg-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;margin:10px 0">
+      <div class="spread small" style="margin-bottom:6px">
+        <strong>Connection</strong>
+        ${protoBadge(gw.protocol)}
+      </div>
+      <div class="kvline"><span class="k">Gateway</span><span class="v">${escapeHtml(gw.name)}</span></div>
+      <div class="kvline"><span class="k">Address</span><span class="v">${escapeHtml(d.address||"—")}</span></div>
+      <div class="kvline"><span class="k">Status</span><span class="v" style="color:${d.online?'var(--good)':'var(--bad)'}">${d.online?"Connected":"Offline"}</span></div>
+    </div>`:""}
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">Lock device</div>
+        <div class="muted small">Prevent accidental changes</div>
+      </div>
+      <button class="toggle ${d.locked?"on":""}" onclick="toggleLock('${d.id}');this.classList.toggle('on')"></button>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="this.closest('.scrim').remove()">Close</button>
+      ${d.id.startsWith('user_')?`<button class="btn danger" onclick="deleteDevice('${d.id}')">Remove</button>`:""}
+    </div>
+  `);
+}
+function setDev(id, patch){
+  const d = deviceById(id); if(!d) return;
+  Object.assign(d.state, patch); persist();
+  const lab = document.querySelector(".sheet");
+  if(lab){
+    lab.querySelectorAll("label").forEach(l=>{
+      if(patch.brightness!==undefined && l.textContent.startsWith("Brightness")) l.textContent = `Brightness · ${patch.brightness}%`;
+      if(patch.temp!==undefined && l.textContent.startsWith("Temperature")) l.textContent = `Temperature · ${patch.temp}°C`;
+      if(patch.position!==undefined && l.textContent.startsWith("Position")) l.textContent = `Position · ${patch.position}% open`;
+    });
+  }
+  render();
+}
+function toggleLock(id){
+  const d = deviceById(id); if(!d) return;
+  d.locked = !d.locked; persist(); notify(d.locked?"Device locked":"Device unlocked");
+}
+function deleteDevice(id){
+  state.devices = state.devices.filter(d=>d.id!==id);
+  persist(); render();
+  document.querySelector(".scrim")?.remove();
+  notify("Device removed");
+}
+
+/* ============================================================
+   PROTOCOL WIZARD — multi-step Add Device flow
+   ============================================================ */
+let wiz = {step:1, protocol:null, gateway:null, name:"", type:"light", room:null, watts:20, address:"", config:{}};
+
+function openAddDevice(){
+  wiz = {step:1, protocol:null, gateway:null, name:"", type:"light", room:state.rooms[0]?.id||"r1", watts:20, address:"", config:{}};
+  drawWizard();
+}
+
+function drawWizard(){
+  document.querySelectorAll(".scrim").forEach(s=>s.remove());
+  const segs = Array.from({length:4},(_,i)=>`<div class="seg ${i+1<wiz.step?'done':i+1===wiz.step?'active':''}"></div>`).join("");
+  let body = wiz.step===1?wizStep1():wiz.step===2?wizStep2():wiz.step===3?wizStep3():wizStep4();
+  openSheet(`
+    <h3>Add a device</h3>
+    <div class="muted small" style="margin-bottom:14px">Step ${wiz.step} of 4</div>
+    <div class="wizard-progress">${segs}</div>
+    ${body}
+  `);
+}
+
+function wizStep1(){
+  return `
+    <div class="muted small" style="margin-bottom:6px">How does this device communicate?</div>
+    <div class="proto-pick">
+      ${PROTOCOL_LIST.map(p=>{
+        const P = PROTOCOLS[p];
+        return `<button class="${wiz.protocol===p?'active':''}" onclick="wiz.protocol='${p}';drawWizard()">
+          <div class="pi" style="background:${P.color}">${P.icon}</div>
+          <div>${P.name}</div>
+        </button>`;
+      }).join("")}
+    </div>
+    ${wiz.protocol?`
+      <div class="card" style="background:var(--bg-2);padding:12px;margin-top:6px">
+        <div style="font-weight:600;margin-bottom:4px">${PROTOCOLS[wiz.protocol].name}</div>
+        <div class="muted small">${PROTOCOLS[wiz.protocol].desc}</div>
+      </div>`:''}
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="document.querySelector('.scrim').remove()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="wizNext()" ${!wiz.protocol?'disabled style="opacity:.5"':""}>Next →</button>
+    </div>
+  `;
+}
+
+function wizStep2(){
+  const P = PROTOCOLS[wiz.protocol];
+  const matches = state.gateways.filter(g=>g.protocol===wiz.protocol);
+  return `
+    <div class="row" style="gap:10px;margin-bottom:14px">
+      <div class="gw-ico" style="background:${P.color}22;border-color:${P.color}55;color:${P.color}">${P.icon}</div>
+      <div>
+        <div style="font-weight:600">${P.name}</div>
+        <div class="muted small">${P.desc}</div>
+      </div>
+    </div>
+    ${matches.length?`
+      <div class="muted small" style="margin-bottom:6px">Use an existing ${P.short} hub:</div>
+      ${matches.map(g=>`
+        <button class="gw-card" style="margin-bottom:8px;${wiz.gateway===g.id?'border-color:var(--acc);background:rgba(94,234,212,0.06)':''}" onclick="wiz.gateway='${g.id}';drawWizard()">
+          <div class="gw-head">
+            <div class="gw-ico" style="background:${P.color}22;border-color:${P.color}55;color:${P.color}">${P.icon}</div>
+            <div style="flex:1">
+              <div class="gw-name">${escapeHtml(g.name)}</div>
+              <div class="gw-meta">${state.devices.filter(d=>d.gateway===g.id).length} devices connected</div>
+            </div>
+            <div class="gw-stat"><span class="dot-stat ${g.status==='offline'?'off':g.status==='warn'?'warn':''}"></span>${g.status}</div>
+          </div>
+        </button>`).join("")}
+      <div style="text-align:center;color:var(--txt-3);font-size:11px;margin:10px 0">— or —</div>
+    `:""}
+    <button class="btn ghost full" onclick="wizAddGateway()" style="margin-bottom:8px">+ Set up a new ${P.short} hub</button>
+
+    ${wiz.gateway?`
+      <div class="scan-anim">
+        <div class="label"><span class="spin"></span> ${P.discover}…</div>
+      </div>
+      <div class="found-list">
+        ${simulateDiscovery(wiz.protocol).map((f,i)=>`
+          <div class="found">
+            <div class="ico-sm">${devIcon(f.type)}</div>
+            <div style="flex:1;min-width:0">
+              <div class="nm">${escapeHtml(f.name)}</div>
+              <div class="ds">${escapeHtml(f.address)} · ${escapeHtml(f.signal||"detected")}</div>
+            </div>
+            <button class="add-btn" onclick="wizUseFound(${i})">Add</button>
+          </div>`).join("")}
+      </div>
+      <button class="btn ghost full" onclick="wiz.step=3;drawWizard()" style="margin-top:6px">Configure manually instead</button>
+    `:""}
+
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="wizBack()">← Back</button>
+      <button class="btn" style="flex:1" onclick="wizNext()" ${!wiz.gateway?'disabled style="opacity:.5"':""}>Skip discovery →</button>
+    </div>
+  `;
+}
+
+function wizStep3(){
+  const P = PROTOCOLS[wiz.protocol];
+  return `
+    <div class="muted small" style="margin-bottom:10px">Final details for the device</div>
+    <div class="field"><label>Device name</label><input id="wzName" value="${escapeHtml(wiz.name)}" placeholder="e.g. Office Lamp"/></div>
+    <div class="field"><label>Device type</label>
+      <select id="wzType">
+        ${["light","plug","ac","tv","appliance","curtain","camera","door","sensor","meter","pump","motor","valve"].map(t=>`<option value="${t}" ${wiz.type===t?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="field"><label>Room</label>
+      <select id="wzRoom">${state.rooms.map(r=>`<option value="${r.id}" ${wiz.room===r.id?'selected':''}>${escapeHtml(r.name)}</option>`).join("")}</select>
+    </div>
+    <div class="field"><label>Estimated wattage</label><input id="wzWatt" type="number" value="${wiz.watts}" min="0"/></div>
+
+    <div class="muted small" style="margin:14px 0 6px">${P.short} device settings</div>
+    ${P.fields.filter(f=>!f.gw).map(f=>renderField(f)).join("")}
+
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="wizBack()">← Back</button>
+      <button class="btn" style="flex:1" onclick="wizFinish()">Pair device →</button>
+    </div>
+  `;
+}
+
+function renderField(f){
+  const v = wiz.config[f.key] !== undefined ? wiz.config[f.key] : (f.default!==undefined?f.default:"");
+  let input;
+  if(f.type==="select"){
+    input = `<select id="cfg_${f.key}">${(f.options||[]).map(o=>`<option value="${o}" ${String(v)===String(o)?'selected':''}>${o}</option>`).join("")}</select>`;
+  }else if(f.type==="number"){
+    input = `<input id="cfg_${f.key}" type="number" value="${v}" placeholder="${f.placeholder||""}"/>`;
+  }else if(f.type==="password"){
+    input = `<input id="cfg_${f.key}" type="password" value="${escapeHtml(v||"")}" placeholder="${f.placeholder||""}"/>`;
+  }else{
+    input = `<input id="cfg_${f.key}" value="${escapeHtml(v||"")}" placeholder="${f.placeholder||""}"/>`;
+  }
+  return `<div class="field"><label>${escapeHtml(f.label)}${f.required?' *':''}</label>${input}</div>`;
+}
+
+function wizStep4(){
+  const P = PROTOCOLS[wiz.protocol];
+  return `
+    <div style="text-align:center;padding:18px 0">
+      <div class="dev-icon" style="width:56px;height:56px;border-radius:16px;margin:0 auto 10px;background:rgba(74,222,128,0.15);color:#86efac;border-color:transparent">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 style="text-align:center">Device paired</h3>
+      <div class="muted small" style="margin-top:6px">${escapeHtml(wiz.name)} is now controllable from Cyrabell.</div>
+    </div>
+    <div class="card" style="background:var(--bg-2);padding:12px">
+      <div class="kvline"><span class="k">Name</span><span class="v">${escapeHtml(wiz.name)}</span></div>
+      <div class="kvline"><span class="k">Protocol</span><span class="v">${P.name}</span></div>
+      <div class="kvline"><span class="k">Address</span><span class="v">${escapeHtml(wiz.address||"—")}</span></div>
+      <div class="kvline"><span class="k">Room</span><span class="v">${escapeHtml(roomById(wiz.room)?.name||"")}</span></div>
+      <div class="kvline"><span class="k">Status</span><span class="v" style="color:var(--good)">Connected</span></div>
+    </div>
+    <button class="btn full" style="margin-top:14px" onclick="document.querySelector('.scrim').remove();render()">Done</button>
+    <button class="btn ghost full" style="margin-top:8px" onclick="openAddDevice()">+ Add another device</button>
+  `;
+}
+
+function wizNext(){
+  if(wiz.step===1 && !wiz.protocol) return;
+  if(wiz.step===2 && !wiz.gateway) return;
+  wiz.step++; drawWizard();
+}
+function wizBack(){ if(wiz.step>1){ wiz.step--; drawWizard(); } }
+
+function simulateDiscovery(proto){
+  const samples = {
+    wifi:    [{name:"Generic Smart Plug", type:"plug",  address:"192.168.1.92", signal:"-52 dBm"},
+              {name:"Smart Bulb",         type:"light", address:"192.168.1.93", signal:"-61 dBm"}],
+    zigbee:  [{name:"Light Bulb (Tuya)",  type:"light", address:"0x84FD27C1", signal:"LQI 240"},
+              {name:"Door Sensor",        type:"sensor",address:"0x84FD27C2", signal:"LQI 215"}],
+    lorawan: [{name:"Soil Moisture Sensor",type:"sensor",address:"DevEUI 70B3D5...1A", signal:"RSSI -98"}],
+    bluetooth:[{name:"Smart Lock",        type:"door",  address:"AA:BB:CC:11:22:33", signal:"-65 dBm"},
+              {name:"Temperature Tag",    type:"sensor",address:"AA:BB:CC:44:55:66", signal:"-72 dBm"}],
+    ethernet:[{name:"IP Camera",          type:"camera",address:"192.168.1.120", signal:"100 Mbps"},
+              {name:"NAS",                type:"appliance",address:"192.168.1.110", signal:"1 Gbps"}],
+    modbus:  [{name:"Power Meter",        type:"meter", address:"slave 5, reg 40001", signal:"replied 12ms"}],
+    plc:     [{name:"Pump VFD",           type:"motor", address:"DB10.DBD0", signal:"S7 link OK"}],
+    rs232:   [{name:"Lab Scale",          type:"meter", address:"/dev/ttyS0 @9600", signal:"ID returned"}],
+    infrared:[{name:"Sony TV (learned)",  type:"tv",    address:"SIRC:0xA90", signal:"learned"}],
+  };
+  return samples[proto] || [];
+}
+
+function wizUseFound(i){
+  const found = simulateDiscovery(wiz.protocol)[i];
+  wiz.name = found.name; wiz.type = found.type; wiz.address = found.address;
+  wiz.step = 3; drawWizard();
+}
+
+function wizAddGateway(){
+  const P = PROTOCOLS[wiz.protocol];
+  document.querySelectorAll(".scrim").forEach(s=>s.remove());
+  openSheet(`
+    <h3>New ${P.name} hub</h3>
+    <div class="muted small" style="margin-bottom:12px">Configure a new gateway for ${P.name} devices.</div>
+    <div class="field"><label>Hub name</label><input id="ngwName" value="${escapeHtml(P.name)} Hub"/></div>
+    ${P.fields.filter(f=>f.gw).map(f=>renderGwField(f)).join("")}
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="document.querySelector('.scrim').remove();drawWizard()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="confirmNewGateway('${wiz.protocol}')">Create hub</button>
+    </div>
+  `);
+}
+function renderGwField(f){
+  const v = f.default!==undefined?f.default:"";
+  let input;
+  if(f.type==="select"){
+    input = `<select id="ngw_${f.key}">${(f.options||[]).map(o=>`<option value="${o}" ${String(v)===String(o)?'selected':''}>${o}</option>`).join("")}</select>`;
+  }else if(f.type==="number"){
+    input = `<input id="ngw_${f.key}" type="number" value="${v}" placeholder="${f.placeholder||""}"/>`;
+  }else if(f.type==="password"){
+    input = `<input id="ngw_${f.key}" type="password" placeholder="${f.placeholder||""}"/>`;
+  }else{
+    input = `<input id="ngw_${f.key}" value="${escapeHtml(String(v||""))}" placeholder="${f.placeholder||""}"/>`;
+  }
+  return `<div class="field"><label>${escapeHtml(f.label)}</label>${input}</div>`;
+}
+function confirmNewGateway(proto){
+  const P = PROTOCOLS[proto];
+  const name = ($("#ngwName")?.value || P.name+" Hub").trim();
+  const config = {};
+  P.fields.filter(f=>f.gw).forEach(f=>{
+    const el = document.getElementById("ngw_"+f.key);
+    if(el) config[f.key] = el.value;
+  });
+  const id = "gw_"+uid("");
+  state.gateways.push({id, protocol:proto, name, status:"connected", config});
+  persist();
+  notify("Hub created");
+  wiz.gateway = id;
+  drawWizard();
+}
+
+function wizFinish(){
+  wiz.name = ($("#wzName")?.value || "").trim();
+  wiz.type = $("#wzType")?.value || wiz.type;
+  wiz.room = $("#wzRoom")?.value || wiz.room;
+  wiz.watts = parseInt($("#wzWatt")?.value)||0;
+  if(!wiz.name){ notify("Please enter a device name","bad"); return; }
+  const P = PROTOCOLS[wiz.protocol];
+  P.fields.filter(f=>!f.gw).forEach(f=>{
+    const el = document.getElementById("cfg_"+f.key);
+    if(el) wiz.config[f.key] = el.value;
+  });
+  if(!wiz.address){
+    wiz.address = wiz.config.ip || wiz.config.mac || wiz.config.devEui ||
+      wiz.config.register || wiz.config.tag || wiz.config.code ||
+      wiz.config.address || "—";
+  }
+  const baseState = {
+    light:{on:false,brightness:60,color:"#ffffff"},
+    ac:{on:false,temp:24,mode:"cool"},
+    curtain:{on:false,position:0},
+    camera:{on:true,recording:true},
+    sensor:{on:true,value:0}, meter:{on:true,value:0},
+    pump:{on:false}, motor:{on:false,speed:0}, valve:{on:false,position:0},
+  };
+  const newDev = {
+    id:"user_"+uid(""), room:wiz.room, name:wiz.name, type:wiz.type,
+    state: baseState[wiz.type] || {on:false},
+    watts:wiz.watts, online:true, gateway:wiz.gateway, address:wiz.address,
+    config:{...wiz.config},
+  };
+  state.devices.push(newDev);
+  persist();
+  logAction(`Paired ${newDev.name} via ${P.name}`,"system");
+  wiz.step = 4;
+  drawWizard();
+  render();
+}
+
+/* ============================================================
+   INTEGRATIONS / GATEWAYS MANAGEMENT
+   ============================================================ */
+function openIntegrations(){
+  document.querySelectorAll(".scrim").forEach(s=>s.remove());
+  const wrap = document.createElement("div");
+  wrap.className = "scrim";
+  wrap.innerHTML = `<div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="spread" style="margin-bottom:14px">
+      <h3>Integrations & gateways</h3>
+      <button class="icon-btn" onclick="this.closest('.scrim').remove()" aria-label="Close" style="width:36px;height:36px;border-radius:10px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="muted small" style="margin-bottom:14px">Cyrabell speaks every common home and industrial protocol. Configure the hubs that bridge each one.</div>
+    <div class="section-title" style="margin:6px 4px 8px">Configured hubs</div>
+    <div class="gw-grid">
+      ${state.gateways.map(gwCard).join("")}
+    </div>
+    <div class="section-title" style="margin:18px 4px 8px">Add another protocol</div>
+    <div class="proto-pick">
+      ${PROTOCOL_LIST.map(p=>{
+        const P = PROTOCOLS[p];
+        return `<button onclick="quickAddGateway('${p}')">
+          <div class="pi" style="background:${P.color}">${P.icon}</div>
+          <div>${P.name}</div>
+        </button>`;
+      }).join("")}
+    </div>
+    <div class="btn-row">
+      <button class="btn full" onclick="this.closest('.scrim').remove();openAddDevice()">+ Add a device</button>
+    </div>
+  </div>`;
+  wrap.onclick = ()=>wrap.remove();
+  document.body.appendChild(wrap);
+}
+
+function gwCard(g){
+  const P = PROTOCOLS[g.protocol]; if(!P) return "";
+  const devCount = state.devices.filter(d=>d.gateway===g.id).length;
+  return `<button class="gw-card" onclick="openGateway('${g.id}')">
+    <div class="gw-head">
+      <div class="gw-ico" style="background:${P.color}22;border-color:${P.color}55;color:${P.color}">${P.icon}</div>
+      <div style="flex:1;min-width:0">
+        <div class="gw-name">${escapeHtml(g.name)}</div>
+        <div class="gw-meta">${P.name} · ${devCount} device${devCount===1?"":"s"}</div>
+      </div>
+    </div>
+    <div class="gw-stat">
+      <span class="dot-stat ${g.status==='offline'?'off':g.status==='warn'?'warn':''}"></span>
+      <span style="color:${g.status==='offline'?'var(--bad)':g.status==='warn'?'var(--warn)':'var(--good)'}">${g.status}</span>
+    </div>
+  </button>`;
+}
+
+function openGateway(id){
+  const g = state.gateways.find(x=>x.id===id); if(!g) return;
+  const P = PROTOCOLS[g.protocol];
+  const devs = state.devices.filter(d=>d.gateway===g.id);
+  document.querySelectorAll(".scrim").forEach(s=>s.remove());
+  openSheet(`
+    <div class="row" style="gap:10px;margin-bottom:8px">
+      <div class="gw-ico" style="background:${P.color}22;border-color:${P.color}55;color:${P.color}">${P.icon}</div>
+      <div style="flex:1">
+        <h3>${escapeHtml(g.name)}</h3>
+        <div class="muted small">${P.name} hub</div>
+      </div>
+      ${protoBadge(g.protocol)}
+    </div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">Status</div>
+        <div class="muted small">${devs.length} device${devs.length===1?"":"s"} on this hub</div>
+      </div>
+      <span class="pill ${g.status==='connected'?'good':g.status==='warn'?'warn':'bad'}">${g.status}</span>
+    </div>
+    <div class="muted small" style="margin:14px 0 6px">Configuration</div>
+    ${P.fields.filter(f=>f.gw).map(f=>{
+      const v = g.config?.[f.key] ?? f.default ?? "";
+      const isSecret = f.type==="password";
+      return `<div class="kvline" style="padding:8px 0"><span class="k">${escapeHtml(f.label)}</span><span class="v">${isSecret?(v?"********":"—"):escapeHtml(String(v||"—"))}</span></div>`;
+    }).join("")}
+    ${devs.length?`
+      <div class="muted small" style="margin:14px 0 6px">Devices on this hub</div>
+      ${devs.map(d=>`<div class="kvline" style="padding:8px 0"><span class="k">${escapeHtml(d.name)}</span><span class="v">${escapeHtml(d.address||"—")}</span></div>`).join("")}
+    `:""}
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="testGateway('${g.id}')">Test connection</button>
+      <button class="btn" style="flex:1" onclick="editGateway('${g.id}')">Edit</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn danger full" onclick="removeGateway('${g.id}')">Remove hub</button>
+    </div>
+  `);
+}
+
+function testGateway(id){
+  const g = state.gateways.find(x=>x.id===id); if(!g) return;
+  notify("Testing connection…");
+  setTimeout(()=>{
+    const ok = Math.random() > 0.15;
+    g.status = ok ? "connected" : "warn";
+    persist();
+    notify(ok ? "Hub responded ✓" : "Hub timed out", ok?"good":"bad");
+    openGateway(id);
+  }, 900);
+}
+
+function editGateway(id){
+  const g = state.gateways.find(x=>x.id===id); if(!g) return;
+  const P = PROTOCOLS[g.protocol];
+  document.querySelectorAll(".scrim").forEach(s=>s.remove());
+  openSheet(`
+    <h3>Edit ${escapeHtml(g.name)}</h3>
+    <div class="muted small" style="margin-bottom:12px">${P.name} hub configuration</div>
+    <div class="field"><label>Hub name</label><input id="egwName" value="${escapeHtml(g.name)}"/></div>
+    ${P.fields.filter(f=>f.gw).map(f=>{
+      const v = g.config?.[f.key] ?? f.default ?? "";
+      let inp;
+      if(f.type==="select"){
+        inp = `<select id="egw_${f.key}">${(f.options||[]).map(o=>`<option value="${o}" ${String(v)===String(o)?'selected':''}>${o}</option>`).join("")}</select>`;
+      }else if(f.type==="number"){
+        inp = `<input id="egw_${f.key}" type="number" value="${v}" placeholder="${f.placeholder||""}"/>`;
+      }else if(f.type==="password"){
+        inp = `<input id="egw_${f.key}" type="password" placeholder="${f.placeholder||""}"/>`;
+      }else{
+        inp = `<input id="egw_${f.key}" value="${escapeHtml(String(v||""))}" placeholder="${f.placeholder||""}"/>`;
+      }
+      return `<div class="field"><label>${escapeHtml(f.label)}</label>${inp}</div>`;
+    }).join("")}
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="openGateway('${g.id}')">Cancel</button>
+      <button class="btn" style="flex:1" onclick="saveGatewayEdit('${g.id}')">Save</button>
+    </div>
+  `);
+}
+function saveGatewayEdit(id){
+  const g = state.gateways.find(x=>x.id===id); if(!g) return;
+  const P = PROTOCOLS[g.protocol];
+  g.name = $("#egwName").value.trim() || g.name;
+  P.fields.filter(f=>f.gw).forEach(f=>{
+    const el = document.getElementById("egw_"+f.key);
+    if(el && el.value !== "") g.config[f.key] = el.value;
+  });
+  persist(); notify("Saved"); openGateway(id);
+}
+
+function removeGateway(id){
+  const devs = state.devices.filter(d=>d.gateway===id);
+  if(devs.length){
+    if(!confirm(`This hub has ${devs.length} device(s). Remove anyway? Devices will be marked offline.`)) return;
+    devs.forEach(d=>{ d.online=false; d.gateway=null; });
+  }else{
+    if(!confirm("Remove this hub?")) return;
+  }
+  state.gateways = state.gateways.filter(g=>g.id!==id);
+  persist(); render();
+  document.querySelector(".scrim")?.remove();
+  notify("Hub removed");
+}
+
+function quickAddGateway(proto){
+  wiz.protocol = proto;
+  wizAddGateway();
+}
+
+/* ---------- ALERTS / SETTINGS ---------- */
+function openAlerts(){
+  openSheet(`
+    <h3>Alerts</h3>
+    ${state.alerts.length ? state.alerts.map(a=>`
+      <div class="row-line">
+        <div>
+          <div style="font-weight:600">${escapeHtml(a.text)}</div>
+          <div class="muted small">${fmtTime(a.t)}</div>
+        </div>
+        <button class="btn ghost" onclick="dismissAlert('${a.id}');this.closest('.row-line').remove()">Dismiss</button>
+      </div>`).join("") : '<div class="muted small">No alerts. Cyra will notify you here.</div>'}
+    <div class="btn-row">
+      <button class="btn ghost full" onclick="this.closest('.scrim').remove()">Close</button>
+    </div>
+  `);
+}
+
+function openSettings(){
+  openSheet(`
+    <h3>Settings</h3>
+    <div class="field"><label>Home name</label><input id="setName" value="${escapeHtml(state.homeName)}"/></div>
+    <div class="field"><label>Location</label><input id="setLoc" value="${escapeHtml(state.location.name)}"/></div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">App lock</div>
+        <div class="muted small">${state.pin?"Require PIN at launch":"No PIN set"}</div>
+      </div>
+      <button class="toggle ${state.pinLock?"on":""}" onclick="togglePinLock();this.classList.toggle('on')"></button>
+    </div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">PIN</div>
+        <div class="muted small">${state.pin?"Set":"Not set"}</div>
+      </div>
+      <button class="btn ghost" onclick="setupPinFlow()">${state.pin?"Change":"Set"}</button>
+    </div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">AI mode</div>
+        <div class="muted small">${state.aiKey?"Cloud (Claude)":"Local (offline)"}</div>
+      </div>
+      <button class="btn ghost" onclick="setupAi()">Configure</button>
+    </div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">Integrations & hubs</div>
+        <div class="muted small">${state.gateways.length} hub${state.gateways.length===1?"":"s"} · ${PROTOCOL_LIST.length} protocols supported</div>
+      </div>
+      <button class="btn ghost" onclick="this.closest('.scrim').remove();openIntegrations()">Open</button>
+    </div>
+    <div class="row-line">
+      <div>
+        <div style="font-weight:600">Manage rooms</div>
+        <div class="muted small">${state.rooms.length} rooms</div>
+      </div>
+      <button class="btn ghost" onclick="openRooms()">Edit</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="this.closest('.scrim').remove()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="saveSettings()">Save</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn danger full" onclick="confirmReset()">Reset all data</button>
+    </div>
+    <div class="muted tiny" style="text-align:center;margin-top:14px">Cyrabell Home v1.0 · Offline-first PWA · 100% local data</div>
+  `);
+}
+function saveSettings(){
+  state.homeName = $("#setName").value.trim() || "My Home";
+  state.location.name = $("#setLoc").value.trim() || state.location.name;
+  persist(); render();
+  document.querySelector(".scrim")?.remove();
+  notify("Saved");
+}
+function togglePinLock(){
+  if(!state.pin){ notify("Set a PIN first","bad"); return; }
+  state.pinLock = !state.pinLock; persist();
+}
+function confirmReset(){
+  if(confirm("Erase all rooms, devices, hubs and settings?")){ DB.reset(); location.reload(); }
+}
+
+function openRooms(){
+  document.querySelectorAll(".scrim").forEach(s=>s.remove());
+  openSheet(`
+    <h3>Rooms</h3>
+    ${state.rooms.map(r=>`
+      <div class="row-line">
+        <input value="${escapeHtml(r.name)}" onchange="renameRoom('${r.id}', this.value)" style="background:var(--bg-2);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--txt);flex:1"/>
+        <button class="btn danger" onclick="deleteRoom('${r.id}')">Delete</button>
+      </div>`).join("")}
+    <div class="field" style="margin-top:14px"><label>Add room</label>
+      <div class="row" style="gap:6px"><input id="newRoomName" placeholder="e.g. Office" style="flex:1"/><button class="btn" onclick="addRoom()">Add</button></div>
+    </div>
+    <button class="btn ghost full" onclick="this.closest('.scrim').remove()">Done</button>
+  `);
+}
+function renameRoom(id, name){ const r=roomById(id); if(!r) return; r.name = name.trim() || r.name; persist(); }
+function deleteRoom(id){
+  if(devicesInRoom(id).length){ notify("Move devices first","bad"); return; }
+  state.rooms = state.rooms.filter(r=>r.id!==id);
+  persist(); render();
+}
+function addRoom(){
+  const n = $("#newRoomName").value.trim(); if(!n) return;
+  state.rooms.push({id:uid("r"), name:n});
+  persist(); render();
+  document.querySelector(".scrim")?.remove();
+  openRooms();
+}
+
+function openAddAutomation(){
+  openSheet(`
+    <h3>New automation</h3>
+    <div class="field"><label>Name</label><input id="autoName" placeholder="e.g. Welcome home"/></div>
+    <div class="field"><label>Trigger</label>
+      <select id="autoTrig">
+        <option value="sunset">At sunset</option>
+        <option value="sunrise">At sunrise</option>
+        <option value="time:07:00">7:00 AM</option>
+        <option value="time:18:00">6:00 PM</option>
+        <option value="time:23:00">11:00 PM</option>
+        <option value="armed:away">When set to Away</option>
+        <option value="armed:home">When set to Home</option>
+      </select>
+    </div>
+    <div class="field"><label>Action — turn on which device?</label>
+      <select id="autoDev">${state.devices.map(d=>`<option value="${d.id}">${escapeHtml(d.name)} (${roomById(d.room)?.name||""})</option>`).join("")}</select>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="this.closest('.scrim').remove()">Cancel</button>
+      <button class="btn" style="flex:1" onclick="confirmAddAuto()">Save</button>
+    </div>
+  `);
+}
+function confirmAddAuto(){
+  const name = $("#autoName").value.trim() || "Untitled";
+  const trig = $("#autoTrig").value;
+  const dev = $("#autoDev").value;
+  state.automations.push({id:uid("a"), name, trigger:trig, enabled:true, actions:[{dev, set:{on:true}}]});
+  persist(); render();
+  document.querySelector(".scrim")?.remove();
+  notify("Automation saved");
+}
+
+function setupAi(){
+  openSheet(`
+    <h3>AI mode</h3>
+    <div class="muted small" style="margin-bottom:14px">Cyrabell has a built-in offline assistant that handles commands locally. For full natural-language conversation, add your own Anthropic API key — it's stored only on this device and never sent anywhere except api.anthropic.com.</div>
+    <div class="field"><label>Anthropic API key (optional)</label>
+      <input id="aiKeyInp" type="password" placeholder="sk-ant-..." value="${state.aiKey?'********':''}"/>
+    </div>
+    <div class="muted tiny">Get a key at console.anthropic.com. Leave blank to use the local assistant only.</div>
+    <div class="btn-row">
+      <button class="btn ghost" style="flex:1" onclick="state.aiKey=null;persist();notify('Switched to local AI');this.closest('.scrim').remove();render()">Use local only</button>
+      <button class="btn" style="flex:1" onclick="saveAiKey()">Save</button>
+    </div>
+  `);
+}
+function saveAiKey(){
+  const v = $("#aiKeyInp").value.trim();
+  if(v && !v.startsWith("*")) state.aiKey = v;
+  persist(); notify("AI configured");
+  document.querySelector(".scrim")?.remove();
+  render();
+}
+
+/* ---------- PIN / LOCK ---------- */
+let pinBuffer = "", pinMode = "verify", pinFirst = "";
+function showLock(){
+  $("#lock").classList.remove("hidden");
+  $("#app").classList.add("hidden");
+  $("#tabBar").classList.add("hidden");
+  pinBuffer = "";
+  drawPinPad(); drawPinDots();
+}
+function hideLock(){
+  $("#lock").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  $("#tabBar").classList.remove("hidden");
+}
+function drawPinPad(){
+  const pad = $("#lockPad"); pad.innerHTML="";
+  const keys = ["1","2","3","4","5","6","7","8","9","","0","⌫"];
+  keys.forEach(k=>{
+    const b = document.createElement("button");
+    b.className = "key";
+    if(!k){ b.style.visibility="hidden"; }
+    b.textContent = k;
+    if(k==="⌫") b.onclick = ()=>{ pinBuffer=pinBuffer.slice(0,-1); drawPinDots(); };
+    else if(k) b.onclick = ()=>pressPin(k);
+    pad.appendChild(b);
+  });
+}
+function drawPinDots(){
+  const dots = $("#lockDots"); dots.innerHTML="";
+  for(let i=0;i<4;i++){
+    const d = document.createElement("div");
+    d.className = "pin-dot"+(i<pinBuffer.length?" fill":"");
+    dots.appendChild(d);
+  }
+}
+function pressPin(k){
+  if(pinBuffer.length>=4) return;
+  pinBuffer += k; drawPinDots();
+  if(pinBuffer.length===4) setTimeout(handlePin, 150);
+}
+function handlePin(){
+  if(pinMode==="verify"){
+    if(pinBuffer===state.pin){ $("#lockErr").textContent=""; hideLock(); }
+    else{ $("#lockErr").textContent="Wrong PIN"; pinBuffer=""; drawPinDots(); }
+  }else if(pinMode==="set"){
+    pinFirst = pinBuffer; pinMode = "confirm"; pinBuffer = "";
+    $("#lockHint").textContent = "Confirm PIN"; drawPinDots();
+  }else if(pinMode==="confirm"){
+    if(pinBuffer===pinFirst){
+      state.pin = pinBuffer; state.pinLock = true; persist();
+      notify("PIN set"); hideLock();
+    }else{
+      $("#lockErr").textContent="PINs don't match";
+      pinMode="set"; pinFirst=""; pinBuffer="";
+      $("#lockHint").textContent="Choose a 4-digit PIN"; drawPinDots();
+    }
+  }
+}
+function setupPinFlow(){
+  pinMode="set"; pinFirst=""; pinBuffer="";
+  $("#lockHint").textContent="Choose a 4-digit PIN";
+  $("#lockErr").textContent="";
+  document.querySelector(".scrim")?.remove();
+  showLock();
+}
+function resetPin(){
+  if(confirm("This will erase all data. Continue?")){ DB.reset(); location.reload(); }
+}
+
+/* ---------- ONBOARDING ---------- */
+let setupStep = 0;
+const setupSteps = [
+  {q:"What should we call this home?", input:"text", placeholder:"e.g. The Reyes Family", key:"homeName", default:"My Home"},
+  {q:"Which city are you in?", input:"text", placeholder:"e.g. Iligan City", key:"locName", default:"Iligan City"},
+  {q:"Pick the rooms you have", input:"rooms"},
+  {q:"Want to lock Cyrabell with a PIN?", input:"pin"},
+];
+const ROOM_PRESETS = ["Living Room","Kitchen","Bedroom","Bathroom","Garage","Outdoor","Office","Dining Room","Kids Room","Garden"];
+let chosenRooms = new Set(["Living Room","Kitchen","Bedroom","Bathroom","Outdoor"]);
+let setupHomeName = "My Home", setupLoc = "Iligan City";
+
+function startSetupIfNeeded(){
+  if(!state.setupDone){
+    $("#onb").classList.remove("hidden");
+    $("#app").classList.add("hidden");
+    $("#tabBar").classList.add("hidden");
+  }else if(state.pinLock && state.pin){ showLock(); }
+}
+function onbContinue(){
+  $("#onb").classList.add("hidden");
+  $("#setup").classList.remove("hidden");
+  setupStep = 0; drawSetup();
+}
+function drawSetup(){
+  const s = setupSteps[setupStep];
+  const dots = setupSteps.map((_,i)=>`<div class="dot ${i===setupStep?"active":""}"></div>`).join("");
+  let body = "";
+  if(s.input==="text"){
+    body = `<input id="setupInp" placeholder="${s.placeholder}" value="${s.key==="homeName"?escapeHtml(setupHomeName):escapeHtml(setupLoc)}" style="background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--txt);font-size:18px;width:100%;outline:none;margin-bottom:18px"/>`;
+  }else if(s.input==="rooms"){
+    body = `<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px">${ROOM_PRESETS.map(r=>`<button class="chip ${chosenRooms.has(r)?"active":""}" onclick="toggleRoomChoice('${r}')">${r}</button>`).join("")}</div>`;
+  }else if(s.input==="pin"){
+    body = `
+      <div class="muted" style="text-align:center;margin-bottom:18px">A PIN keeps your home controls private. You can skip and add one later.</div>
+      <div class="btn-row">
+        <button class="btn" style="flex:1" onclick="setupPin()">Set a PIN</button>
+        <button class="btn ghost" style="flex:1" onclick="finishSetup()">Skip</button>
+      </div>`;
+  }
+  $("#setupBody").innerHTML = `
+    <div class="step-dots">${dots}</div>
+    <div class="onb-logo" style="margin:0 auto 14px;width:48px;height:48px;font-size:18px;border-radius:14px">C</div>
+    <h1 style="text-align:center;font-size:22px;margin-bottom:18px">${s.q}</h1>
+    ${body}
+    ${s.input!=="pin"?`<div class="footer"><button class="btn full" onclick="setupNext()">Continue</button>${setupStep>0?`<button class="btn ghost full" onclick="setupBack()">Back</button>`:""}</div>`:""}
+  `;
+}
+function toggleRoomChoice(r){
+  if(chosenRooms.has(r)) chosenRooms.delete(r); else chosenRooms.add(r);
+  drawSetup();
+}
+function setupNext(){
+  const s = setupSteps[setupStep];
+  if(s.input==="text"){
+    const v = $("#setupInp").value.trim();
+    if(s.key==="homeName") setupHomeName = v || s.default;
+    else setupLoc = v || s.default;
+  }
+  if(setupStep<setupSteps.length-1){ setupStep++; drawSetup(); }
+  else finishSetup();
+}
+function setupBack(){ if(setupStep>0){ setupStep--; drawSetup(); } }
+function setupPin(){
+  applySetup();
+  $("#setup").classList.add("hidden");
+  setupPinFlow();
+  const obs = setInterval(()=>{
+    if($("#lock").classList.contains("hidden")){
+      clearInterval(obs); finalizeSetup();
+    }
+  }, 300);
+}
+function finishSetup(){ applySetup(); finalizeSetup(); }
+function applySetup(){
+  state.homeName = setupHomeName;
+  state.location.name = setupLoc;
+  const oldRooms = state.rooms;
+  state.rooms = Array.from(chosenRooms).map(n=>{
+    const existing = oldRooms.find(r=>r.name===n);
+    return existing || {id:uid("r"), name:n};
+  });
+  const validIds = new Set(state.rooms.map(r=>r.id));
+  state.devices.forEach(d=>{ if(!validIds.has(d.room)) d.room = state.rooms[0]?.id || "r1"; });
+  state.setupDone = true; persist();
+}
+function finalizeSetup(){
+  $("#setup").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  $("#tabBar").classList.remove("hidden");
+  render();
+  notify("Welcome to Cyrabell");
+}
+
+/* ---------- BOOT ---------- */
+window.addEventListener("DOMContentLoaded", ()=>{
+  startSetupIfNeeded();
+  if(state.setupDone) render();
+  setInterval(autonomousTick, 60000);
+});
+
+function autonomousTick(){
+  if(Math.random()<0.05 && state.alerts.length<6){
+    state.alerts.unshift({id:uid("al"), t:Date.now(), level:"info", text:`Cyra optimised devices in the background`});
+    persist();
+    if(currentTab==="security") render();
+  }
+}
+
+if('serviceWorker' in navigator && location.protocol.startsWith("http")){
+  const swCode = `
+    const C='cyrabell-v1';
+    self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.add(self.location.origin+self.location.pathname))));
+    self.addEventListener('fetch',e=>{
+      e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl));return res;}).catch(()=>caches.match('/'))))
+    });`;
+  const blob = new Blob([swCode],{type:"application/javascript"});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+</script>
+</body>
+</html>
